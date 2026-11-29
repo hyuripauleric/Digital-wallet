@@ -1569,7 +1569,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
             <div class="row2" style="margin-top:10px"><div class="field"><label for="wStmt">Statement day (1-31)</label><input type="text" id="wStmt" inputmode="numeric" maxlength="2" placeholder="e.g. 15" autocomplete="off"></div><div class="field"><label for="wDue">Payment due day (1-31)</label><input type="text" id="wDue" inputmode="numeric" maxlength="2" placeholder="e.g. 5" autocomplete="off"></div></div>
           </div>
           <label class="chk"><input type="checkbox" id="wShow" checked><span>Show on the dashboard</span></label>
-          <label class="chk"><input type="checkbox" id="wInRep" checked><span>Include in reports and net worth</span></label>
+          <label class="chk"><input type="checkbox" id="wInRep" checked><span>Include in reports, net worth and “All ledgers”</span></label>
           <p class="err" id="wErr" role="alert"></p>
           <div class="formbtns"><button class="btn primary" type="submit" id="wAdd">Add account</button><button class="btn" type="button" id="wCancel">Cancel</button><button class="btn" type="button" id="wDel" hidden>Delete account</button></div>
         </form>
@@ -1696,11 +1696,22 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     /* a transfer between ledgers (for example paying a card in another ledger) shows in both of them */
     if (k === "tx" && x && x.kind === "xfer" && x.to) l2 = wlMap()[x.to] || l;
     if (EXSET) return EXSET.indexOf(l) >= 0 || EXSET.indexOf(l2) >= 0;
-    return ledgerId === "all" ? (inAllOK(l) || inAllOK(l2)) : (l === ledgerId || l2 === ledgerId);
+    if (ledgerId === "all") {
+      /* "All ledgers (combined)" leaves out accounts that are switched off from reports and net worth, and their transactions */
+      if (k === "wallets") return inAllOK(l) && !(x && x.noRep);
+      if (k === "tx" || k === "recs") {
+        var wo = wlObj(), a = x && wo[x.wallet], b = k === "tx" && x && x.kind === "xfer" && x.to ? wo[x.to] : null;
+        return (inAllOK(l) && !(a && a.noRep)) || (!!b && inAllOK(l2) && !b.noRep);
+      }
+      return inAllOK(l) || inAllOK(l2);
+    }
+    return l === ledgerId || l2 === ledgerId;
   }
   function writeLedger() { return ledgerId === "all" ? "main" : ledgerId; }
   function ledgerName(id) { var n = ""; LEDGERS.forEach(function (l) { if (l.id === id) n = l.name; }); return n; }
-  function wlMap() { if (!WLM) { WLM = {}; RAW.wallets.forEach(function (w) { WLM[w.id] = w.ledger || "main"; }); } return WLM; }
+  var WOB = null;
+  function wlMap() { if (!WLM) { WLM = {}; WOB = {}; RAW.wallets.forEach(function (w) { WLM[w.id] = w.ledger || "main"; WOB[w.id] = w; }); } return WLM; }
+  function wlObj() { wlMap(); return WOB; }
   function scopeOf(k, x) { if (k === "tx" || k === "recs") { var l = x && wlMap()[x.wallet]; return l || (x && x.ledger) || "main"; } return (x && x.ledger) || "main"; }
   function bumpView() { WLM = null; VIEW = {}; }
   function stampLedger(k, x) { if (x && typeof x === "object" && (k === "wallets" || k === "goals" || k === "budgets") && !x.ledger) x.ledger = writeLedger(); return x; }
@@ -5204,7 +5215,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       tg.title = inOn ? "Included in “All ledgers”. Tap to leave this ledger out." : "Not in “All ledgers”. Tap to include it.";
       tg.setAttribute("aria-label", tg.title);
       var inc = LEDGERS.filter(function (l) { return l.inAll !== false; }).map(function (l) { return l.name; });
-      $("#ledgerNote").textContent = all ? (inc.length ? "Combined: " + inc.join(" + ") + ". New accounts go to the ledger you choose in the account form." : "No ledger is included. Switch one on in its own view.") : (!inOn && LEDGERS.length > 1 ? "Not counted in “All ledgers”." : "");
+      $("#ledgerNote").textContent = all ? (inc.length ? "Combined: " + inc.join(" + ") + ". Accounts switched off from reports and net worth are left out. New accounts go to the ledger you choose in the account form." : "No ledger is included. Switch one on in its own view.") : (!inOn && LEDGERS.length > 1 ? "Not counted in “All ledgers”." : "");
       $("#ledgerNote").hidden = !$("#ledgerNote").textContent; $("#ledgerIncBox").hidden = $("#ledgerNote").hidden;
     }
     function name(id) { return ledgerName(id); }
