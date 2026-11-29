@@ -784,10 +784,6 @@ dialog .dlghead { position: sticky; top: -18px; z-index: 6; margin: -18px -20px 
 .ledgerbar select { flex: 1 1 auto; width: auto; min-width: 0; min-height: 36px; background: var(--glass-strong); font-weight: 600; }
 .ledgerbar .btn.icon { flex: none; width: 36px; min-height: 36px; font-size: 16px; }
 .ledgerinc { flex: 1 1 100%; margin-top: -6px; }
-#ledgerInAll[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)); }
-#ledgerInAll[aria-pressed="false"] { color: var(--muted); }
-#ledgerInAll .off { display: none; }
-#ledgerInAll[aria-pressed="false"] .off { display: inline; }
 .ledgerinc .hint { display: block; font-size: 12.5px; }
 .chk { display: flex; align-items: center; gap: 10px; min-height: 36px; margin-top: 8px; font-size: 13.5px; }
 .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
@@ -925,11 +921,11 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 .act.swp.swdrag > *:not(.swacts) { transition: none; }
 
 /* One icon style everywhere: same line weight at every size */
-.tabs button svg, .tile .ic svg, .act .aic svg, .sc .sic svg, .chp svg, .wi svg, .themesw svg, .searchbar svg, #ledgerInAll svg { stroke-linecap: round; stroke-linejoin: round; }
-.tabs button svg path, .tabs button svg rect, .tabs button svg circle, .tile .ic svg *, .act .aic svg *, .sc .sic svg *, .chp svg *, .wi svg *, .themesw .sun *, .searchbar svg *, #ledgerInAll svg * { vector-effect: non-scaling-stroke; stroke-width: 1.75px; }
+.tabs button svg, .tile .ic svg, .act .aic svg, .sc .sic svg, .chp svg, .wi svg, .themesw svg, .searchbar svg { stroke-linecap: round; stroke-linejoin: round; }
+.tabs button svg path, .tabs button svg rect, .tabs button svg circle, .tile .ic svg *, .act .aic svg *, .sc .sic svg *, .chp svg *, .wi svg *, .themesw .sun *, .searchbar svg * * { vector-effect: non-scaling-stroke; stroke-width: 1.75px; }
 .tabs button svg { width: 22px; height: 22px; }
 .tile .ic svg, .act .aic svg, .sc .sic svg { width: 20px; height: 20px; }
-.chp svg, #ledgerInAll svg, .searchbar svg { width: 18px; height: 18px; }
+.chp svg, .searchbar svg { width: 18px; height: 18px; }
 
 /* Compact account tiles: icon beside the name, amounts still line up across a row */
 #dAccts .acct { padding: 10px 11px 9px; gap: 2px; border-radius: 14px; }
@@ -1152,7 +1148,6 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <button type="button" class="btn icon" id="ledgerNew" aria-label="New ledger" title="New ledger">+</button>
       <button type="button" class="btn icon" id="ledgerRen" aria-label="Rename this ledger" title="Rename this ledger">✎</button>
       <button type="button" class="btn icon" id="ledgerDel" aria-label="Delete this ledger" title="Delete this ledger">🗑</button>
-      <button type="button" class="btn icon" id="ledgerInAll" aria-pressed="true" aria-label="Included in All ledgers" title="Included in “All ledgers”"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path class="off" d="M4 20 20 4"/></svg></button>
     </div>
     <div class="ledgerinc" id="ledgerIncBox" hidden>
       <span class="hint" id="ledgerNote"></span>
@@ -1689,7 +1684,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   try { var lj = JSON.parse(localStorage.getItem("wl-ledgers")); if (Array.isArray(lj)) { var lseen = {}; var lk = lj.filter(function (l) { return l && l.id && l.name && !lseen[l.id] && (lseen[l.id] = 1); }); if (lk.length) LEDGERS = lk; } } catch (e) {}
   if (!LEDGERS.some(function (l) { return l.id === "main"; })) LEDGERS.unshift({ id: "main", name: "Ledger 1" });
   try { var lcur = localStorage.getItem("wl-ledger"); if (lcur === "all" || LEDGERS.some(function (l) { return l.id === lcur; })) ledgerId = lcur; } catch (e) {}
-  function inAllOK(id) { var ok = true; LEDGERS.forEach(function (l) { if (l.id === id && l.inAll === false) ok = false; }); return ok; }
+  /* every ledger counts in "All ledgers"; an account is left out by switching off "Include in reports, net worth and All ledgers" on the account itself */
+  function inAllOK(id) { return true; }
   var EXSET = null; /* while an Excel report is built: the ledgers ticked in the Export popup (null = the normal view) */
   function inScope(k, x) {
     var l = scopeOf(k, x), l2 = l;
@@ -5210,12 +5206,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     function fill() {
       sel.innerHTML = ledgerOptions(ledgerId) + '<option value="all"' + (ledgerId === "all" ? " selected" : "") + ">All ledgers (combined)</option>";
       var all = ledgerId === "all";
-      var inOn = inAllOK(ledgerId), tg = $("#ledgerInAll");
-      tg.hidden = all || LEDGERS.length < 2; tg.setAttribute("aria-pressed", String(inOn));
-      tg.title = inOn ? "Included in “All ledgers”. Tap to leave this ledger out." : "Not in “All ledgers”. Tap to include it.";
-      tg.setAttribute("aria-label", tg.title);
-      var inc = LEDGERS.filter(function (l) { return l.inAll !== false; }).map(function (l) { return l.name; });
-      $("#ledgerNote").textContent = all ? (inc.length ? "Combined: " + inc.join(" + ") + ". Accounts switched off from reports and net worth are left out. New accounts go to the ledger you choose in the account form." : "No ledger is included. Switch one on in its own view.") : (!inOn && LEDGERS.length > 1 ? "Not counted in “All ledgers”." : "");
+      var inc = LEDGERS.filter(function (l) { return true; }).map(function (l) { return l.name; });
+      $("#ledgerNote").textContent = all ? (inc.length ? "Combined: " + inc.join(" + ") + ". Accounts switched off from reports and net worth are left out. New accounts go to the ledger you choose in the account form." : "No ledgers yet.") : "";
       $("#ledgerNote").hidden = !$("#ledgerNote").textContent; $("#ledgerIncBox").hidden = $("#ledgerNote").hidden;
     }
     function name(id) { return ledgerName(id); }
@@ -5225,10 +5217,6 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       fill(); render();
     }
     sel.addEventListener("change", function () { switchTo(sel.value); });
-    $("#ledgerInAll").addEventListener("click", function () {
-      var on = !inAllOK(ledgerId); LEDGERS.forEach(function (l) { if (l.id === ledgerId) l.inAll = on; }); saveLedgers(); bumpView(); fill(); render();
-      setStatus("“" + ledgerName(ledgerId) + "” is " + (on ? "now included in" : "left out of") + " All ledgers.");
-    });
     $("#ledgerNew").addEventListener("click", function () {
       var n = window.prompt("Name the new ledger (for example, a person's name):", ""); if (n == null) return; n = n.trim().slice(0, 30); if (!n) return;
       if (taken(n, null)) { window.alert("There is already a ledger with that name."); return; }
