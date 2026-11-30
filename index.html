@@ -166,6 +166,44 @@
   .mc-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rtile input[type="number"] { font-size: 17px; }
 }
+/* Reports: insight panels */
+.dp[data-pid="mom"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 20V10M12 20V4M6 20v-6'/%3E%3C/svg%3E"); }
+.dp[data-pid="pace"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 14 4-4'/%3E%3Cpath d='M3.34 19a10 10 0 1 1 17.32 0'/%3E%3C/svg%3E"); }
+.dp[data-pid="upc"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E"); }
+.dp[data-pid="trend"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 7 13.5 15.5 8.5 10.5 2 17'/%3E%3Cpath d='M16 7h6v6'/%3E%3C/svg%3E"); }
+.dp[data-pid="payee"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z'/%3E%3Ccircle cx='7.5' cy='7.5' r='.5'/%3E%3C/svg%3E"); }
+.dp[data-pid="debt"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='14' x='2' y='5' rx='2'/%3E%3Cline x1='2' x2='22' y1='10' y2='10'/%3E%3C/svg%3E"); }
+.dp[data-pid="fx"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h12l-3-3M17 17H5l3 3'/%3E%3C/svg%3E"); }
+.dp[data-pid="debt"] > .panel { --chip: var(--loss); }
+.rp-big { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 6px; }
+.rp-amt { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.rp-cap { margin-left: 8px; font-size: 12px; color: var(--muted); }
+.rp-chip { padding: 4px 11px; border: 1px solid var(--hair); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.rp-chip.up { color: var(--loss); border-color: color-mix(in srgb, var(--loss) 40%, transparent); }
+.rp-chip.dn { color: var(--win); border-color: color-mix(in srgb, var(--win) 40%, transparent); }
+.rp-note { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.rp-note .mk-link { display: inline; padding: 0; }
+.rp-h { margin: 16px 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.rp-list { list-style: none; margin: 0; padding: 0; }
+.rp-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hair); }
+.rp-list li:first-child { border-top: 0; }
+.rp-n { min-width: 0; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-v { font: 600 13px var(--font-num); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.rp-v.win { color: var(--win); } .rp-v.loss { color: var(--loss); }
+.rp-s { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
+.rp-bar { grid-column: 1 / -1; height: 4px; margin-top: 4px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.rp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar.rp-pace { position: relative; overflow: visible; }
+.bar.rp-pace > span { position: relative; z-index: 0; }
+.rp-mk { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ink); opacity: .55; }
+.chart .rb { fill: var(--accent); } .chart .rb.neg { fill: var(--loss); }
+[data-pid="upc"] .cfstats, [data-pid="pace"] .cfstats, [data-pid="debt"] .cfstats, [data-pid="fx"] .cfstats { margin-top: 2px; }
+@media (max-width: 560px) {
+  .cfstats.rp-stat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .rp-stat > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 12px; }
+  .rp-stat .cl, .rp-stat .num { display: inline; }
+  .rp-stat .num { overflow-wrap: normal; white-space: nowrap; font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) { .rdot { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .mk-ico.spin svg { animation-duration: 2.4s; } .mk-item, .mk-row, .mk-grip { transition-duration: .01s; } }
 </style></head><body>
@@ -1532,6 +1570,34 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 <div class="dp" data-pid="rinc"><div class="dh">⠿ Income by category</div><section class="panel" aria-label="Income by category">
         <div class="phead"><h3>Income by category</h3></div>
         <div id="rInc"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="mom"><div class="dh">⠿ This period vs last</div><section class="panel" aria-label="This period vs last">
+        <div class="phead"><h3>This period vs last</h3></div>
+        <div id="rp_mom"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="pace"><div class="dh">⠿ Pace &amp; safe to spend</div><section class="panel" aria-label="Pace and safe to spend">
+        <div class="phead"><h3>Pace &amp; safe to spend</h3></div>
+        <div id="rp_pace"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="upc"><div class="dh">⠿ Upcoming commitments</div><section class="panel" aria-label="Upcoming commitments">
+        <div class="phead"><h3>Upcoming commitments</h3></div>
+        <div id="rp_upc"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="trend"><div class="dh">⠿ Savings &amp; net worth</div><section class="panel" aria-label="Savings rate and net worth trend">
+        <div class="phead"><h3>Savings &amp; net worth</h3></div>
+        <div id="rp_trend"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="payee"><div class="dh">⠿ Payees &amp; labels</div><section class="panel" aria-label="Top payees and labels">
+        <div class="phead"><h3>Payees &amp; labels</h3></div>
+        <div id="rp_payee"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="debt"><div class="dh">⠿ Cards &amp; installments</div><section class="panel" aria-label="Cards and installments">
+        <div class="phead"><h3>Cards &amp; installments</h3></div>
+        <div id="rp_debt"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="fx"><div class="dh">⠿ Exchange-rate effect</div><section class="panel" aria-label="Exchange-rate effect on net worth">
+        <div class="phead"><h3>Exchange-rate effect</h3></div>
+        <div id="rp_fx"></div>
       </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
         </div>
         <p class="empty" id="dEmpty" hidden>All widgets are hidden. Choose Customize layout to add them back.</p>
@@ -5276,8 +5342,182 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   /* re-fit names and amounts whenever the credit cards grid changes size (panel resized, cards added or removed) */
   if (window.ResizeObserver) { var _fnRaf = 0; new ResizeObserver(function () { cancelAnimationFrame(_fnRaf); _fnRaf = requestAnimationFrame(fitNames); }).observe($("#dCards")); new ResizeObserver(function () { cancelAnimationFrame(_fnRaf); _fnRaf = requestAnimationFrame(fitNames); }).observe($("#dOther")); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+  /* ===== Reports: insight panels (each one only renders while it is visible) ===== */
+  function rpBox(pid) { var el = $("#dGrid").querySelector('[data-pid="' + pid + '"]'); return el && !el.hidden ? $("#rp_" + pid) : null; }
+  function rpSum(a, f) { return a.reduce(function (s, x) { return s + f(x); }, 0); }
+  function rpMon(k) { return MONTHS[+k.slice(5, 7) - 1].slice(0, 3) + " " + k.slice(2, 4); }
+  function rpMonths(n) { /* last n months that have data, oldest first */
+    var cm = todayStr.slice(0, 7), first = cm, out = [], k = cm, i;
+    state.tx.forEach(function (t) { if (validT(t) && t.date.slice(0, 7) < first) first = t.date.slice(0, 7); });
+    for (i = 0; i < n && k >= first; i++) { out.unshift(k); k = mAdd(k, -1); }
+    return out;
+  }
+  function rpEnd(k) { return k === todayStr.slice(0, 7) ? todayStr : dstr(new Date(+k.slice(0, 4), +k.slice(5, 7), 0)); }
+  function rpNW(date, rdate) { var b = balances(date), s = 0; state.wallets.forEach(function (w) { if (!w.noRep) s += conv(b[w.id] || 0, w.cur, null, rdate); }); return s; }
+  function rpStat(cells) { return '<div class="cfstats rp-stat">' + cells.map(function (c) { return '<div><span class="cl">' + esc(c[0]) + '</span><span class="num ' + (c[2] || "") + '">' + c[1] + "</span></div>"; }).join("") + "</div>"; }
+  function rpRow(name, sub, val, vcls, bar) {
+    return "<li><span class=\"rp-n\">" + name + "</span><span class=\"rp-v " + (vcls || "") + "\">" + val + "</span>" + (sub ? '<span class="rp-s">' + sub + "</span>" : "") + (bar != null ? '<span class="rp-bar"><i style="width:' + Math.max(2, Math.min(100, bar)).toFixed(1) + '%"></i></span>' : "") + "</li>";
+  }
+
+  /* 1. this period vs the one before */
+  function renderMom() {
+    var host = rpBox("mom"); if (!host) return;
+    var R = fRange(), e = R.to < todayStr ? R.to : todayStr, mo = fMonths(R), whole = R.from.slice(8) === "01" && R.to === dstr(new Date(+R.to.slice(0, 4), +R.to.slice(5, 7), 0));
+    if (e < R.from) { host.innerHTML = '<p class="empty">This range starts in the future.</p>'; return; }
+    var span = Math.round((parseD(e) - parseD(R.from)) / 86400000) + 1, pf, pt;
+    if (whole) { pf = addMonths(R.from, -mo); pt = e === R.to ? addDays(R.from, -1) : addMonths(e, -mo); } else { pt = addDays(R.from, -1); pf = addDays(R.from, -span); }
+    var a = spend(R.from, e), b = spend(pf, pt), keys = {};
+    if (!a.total && !b.total) { host.innerHTML = '<p class="empty">No spending logged in this range or the period before it.</p>'; return; }
+    Object.keys(a.cats).concat(Object.keys(b.cats)).forEach(function (c) { keys[c] = 1; });
+    var rows = Object.keys(keys).map(function (c) { return { c: c, a: a.cats[c] || 0, b: b.cats[c] || 0, d: (a.cats[c] || 0) - (b.cats[c] || 0) }; })
+      .filter(function (r) { return Math.abs(r.d) >= 0.5; }).sort(function (x, y) { return Math.abs(y.d) - Math.abs(x.d); }).slice(0, 5);
+    var d = a.total - b.total, ch = b.total > 0 ? d / b.total : null, lab = whole ? (mo === 1 ? "last month" : "the previous " + mo + " months") : "the previous " + span + " days";
+    var avg = "";
+    if (whole && mo === 1) { var s3 = 0, i; for (i = 1; i <= 3; i++) s3 += spend(addMonths(R.from, -i), addDays(addMonths(R.from, -i + 1), -1)).total; avg = " · usual month " + D(s3 / 3); }
+    host.innerHTML = '<div class="rp-big"><div><span class="num rp-amt">' + D(a.total) + '</span><span class="rp-cap">spent' + (e < R.to ? " so far" : "") + '</span></div>' +
+      (ch == null ? "" : '<span class="rp-chip ' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d > 0 ? "▲ " : d < 0 ? "▼ " : "") + Math.abs(Math.round(ch * 100)) + "% vs " + esc(lab) + "</span>") + "</div>" +
+      '<p class="rp-note">' + esc(lab.charAt(0).toUpperCase() + lab.slice(1)) + (e < R.to ? ", same days" : "") + ": " + D(b.total) + esc(avg) + "</p>" +
+      (rows.length ? '<h4 class="rp-h">Biggest changes</h4><ul class="rp-list">' + rows.map(function (r) { return rpRow(esc(r.c), D(r.a) + " now · " + D(r.b) + " before", D(r.d, true), cls(-r.d)); }).join("") + "</ul>" : "");
+  }
+
+  /* 2. pace through the month and a safe daily amount */
+  function renderPace() {
+    var host = rpBox("pace"); if (!host) return;
+    var mp = todayStr.slice(0, 8), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), day = now.getDate(), togo = dim - day;
+    var sp = spend(mp + "01", todayStr).total, avg = sp / day, proj = avg * dim, bud = budgetNow();
+    if (!bud) {
+      host.innerHTML = rpStat([["Spent so far", D(sp)], ["Daily average", D(avg)], ["Projected", D(proj)]]) + '<p class="rp-note">Set a monthly budget to see a safe daily amount.</p><button type="button" class="btn sm" data-sc="budget">Set monthly budget</button>';
+      return;
+    }
+    var p = sp / bud * 100, over = sp > bud, left = bud - sp, mark = day / dim * 100, msg;
+    msg = over ? "Over budget by " + D(-left) : proj > bud ? "At this pace you will overspend by " + D(proj - bud) : "On track, about " + D(bud - proj) + " to spare";
+    host.innerHTML = rpStat([["Spent so far", D(sp)], ["Safe a day", over ? D(0) : D(togo > 0 ? left / togo : left)], ["Projected", D(proj), proj > bud ? "loss" : ""]]) +
+      '<div class="meter"><div class="mtop"><span class="mname">' + esc(MONTHS[now.getMonth()]) + '</span><span class="mval num">' + D(sp) + " of " + D(bud) + '</span></div>' +
+      '<div class="bar rp-pace ' + (over ? "over" : "") + '"><span style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></span><i class="rp-mk" style="left:' + mark.toFixed(1) + '%" title="Where an even pace would be today"></i></div>' +
+      '<div class="msub' + (over || proj > bud ? " warn" : "") + '">' + esc(msg) + (togo > 0 ? " · " + togo + (togo === 1 ? " day" : " days") + " to go" : "") + "</div></div>";
+  }
+
+  /* 3. what is already spoken for in the next 30 days */
+  function renderUpc() {
+    var host = rpBox("upc"); if (!host) return;
+    var end = addDays(todayStr, 30), wk = addDays(todayStr, 7), items = [], b = balances();
+    state.recs.forEach(function (r) {
+      var w = r && wmap[r.wallet]; if (!w || r.active === false || (r.type === "repeat" && r.kind === "in")) return;
+      var by = {}; occurrences(r, end).forEach(function (o) { if (o.date > todayStr) by[o.date] = (by[o.date] || 0) + o.amount; });
+      Object.keys(by).forEach(function (d) { items.push({ d: d, n: esc(r.name || r.cat || RT_LABEL[r.type]), s: esc(w.name), v: conv(by[d], w.cur) }); });
+    });
+    state.wallets.forEach(function (w) {
+      if (!isCredit(w) || w.hidden) return; var owed = -(b[w.id] || 0), nd = owed > 0 ? nextDue(w.due) : null;
+      if (nd && nd.date <= end) items.push({ d: nd.date, n: "Card payment · " + esc(w.name), s: "Balance owed today", v: conv(owed, w.cur) });
+    });
+    items.sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+    if (!items.length) { host.innerHTML = '<p class="empty">Nothing due in the next 30 days.</p>'; return; }
+    var tot = rpSum(items, function (x) { return x.v; }), t7 = rpSum(items.filter(function (x) { return x.d <= wk; }), function (x) { return x.v; });
+    host.innerHTML = rpStat([["Next 30 days", D(tot), "loss"], ["Next 7 days", D(t7)], ["Items", String(items.length)]]) +
+      '<ul class="rp-list">' + items.slice(0, 7).map(function (x) { return rpRow(x.n, esc(fmtShort(x.d)) + " · " + x.s, D(x.v), "loss"); }).join("") + "</ul>" +
+      (items.length > 7 ? '<p class="rp-note">+' + (items.length - 7) + ' more · <button type="button" class="mk-link" data-tab="rec">See Recurring</button></p>' : "");
+  }
+
+  /* tiny charts for the trend panel */
+  function rpChart(host, vals, labs, fmt, bars) {
+    var n = vals.length, W = Math.max(240, host.clientWidth || 320), H = 112, L = 8, R2 = 8, T = 18, B = 20, mx = Math.max.apply(null, vals.concat([0])), mn = Math.min.apply(null, vals.concat(bars ? [0] : [])), sp = (mx - mn) || 1;
+    var xs = function (k) { return n > 1 ? L + 14 + k * (W - L - R2 - 28) / (n - 1) : W / 2; }, ys = function (v) { return T + (mx - v) * (H - T - B) / sp; }, g = "", k;
+    if (bars) {
+      var bw = Math.min(34, (W - L - R2) / n * 0.5), y0 = ys(0);
+      g += '<line class="grid" x1="' + L + '" x2="' + (W - R2) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '"/>';
+      vals.forEach(function (v, i) {
+        var y = ys(v), h = Math.max(2, Math.abs(y - y0));
+        g += '<rect class="rb ' + (v < 0 ? "neg" : "") + '" x="' + (xs(i) - bw / 2).toFixed(1) + '" y="' + (v < 0 ? y0 : y0 - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4"/>' +
+          '<text x="' + xs(i).toFixed(1) + '" y="' + (v < 0 ? y0 + h + 11 : y0 - h - 4).toFixed(1) + '" text-anchor="middle">' + esc(fmt(v)) + "</text>";
+      });
+    } else {
+      var pts = vals.map(function (v, i) { return xs(i).toFixed(1) + "," + ys(v).toFixed(1); }).join(" ");
+      g += '<path d="M' + xs(0).toFixed(1) + "," + (H - B) + " L" + pts.split(" ").join(" L") + " L" + xs(n - 1).toFixed(1) + "," + (H - B) + ' Z" style="fill:var(--accent);opacity:.12"/><polyline class="ln" points="' + pts + '"/>';
+      vals.forEach(function (v, i) { g += '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(v).toFixed(1) + '" r="' + (i === n - 1 ? 4.5 : 3) + '" style="fill:' + (i === n - 1 ? "var(--surface)" : "var(--accent)") + ';stroke:var(--accent);stroke-width:2"/>'; });
+      g += '<text class="big" x="' + Math.min(W - R2 - 24, Math.max(L + 24, xs(n - 1))).toFixed(1) + '" y="' + Math.max(11, ys(vals[n - 1]) - 10).toFixed(1) + '" text-anchor="middle">' + esc(fmt(vals[n - 1])) + "</text>";
+    }
+    for (k = 0; k < n; k++) g += '<text x="' + xs(k).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(labs[k]) + "</text>";
+    return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img">' + g + "</svg>";
+  }
+
+  /* 4. savings rate and net worth over the last months */
+  function renderTrend() {
+    var host = rpBox("trend"); if (!host) return;
+    var ks = rpMonths(6);
+    if (ks.length < 2) { host.innerHTML = '<p class="empty">Needs at least two months of history to show a trend.</p>'; return; }
+    var m = {}; state.tx.forEach(function (t) {
+      if (!validR(t) || t.kind === "xfer") return; var k = t.date.slice(0, 7), o = m[k] || (m[k] = { i: 0, e: 0 }), a = conv(t.amount, wmap[t.wallet].cur, null, t.date);
+      if (t.kind === "in") o.i += a; else o.e += a;
+    });
+    var rate = ks.map(function (k) { var o = m[k]; return o && o.i > 0 ? Math.max(-1, Math.min(1, (o.i - o.e) / o.i)) : 0; });
+    var nw = ks.map(function (k) { return rpNW(rpEnd(k), rpEnd(k)); }), labs = ks.map(function (k) { return MONTHS[+k.slice(5, 7) - 1].slice(0, 1); });
+    var dn = nw[nw.length - 1] - nw[0], avg = rpSum(rate, function (x) { return x; }) / rate.length;
+    host.innerHTML = '<div class="cfhead"><span>Savings rate</span><span>average ' + pct(avg) + "</span></div>" + rpChart(host, rate, labs, function (v) { return Math.round(v * 100) + "%"; }, true) +
+      '<div class="cfhead" style="margin-top:14px"><span>Net worth</span><span class="' + cls(dn) + '">' + D(dn, true) + " since " + esc(rpMon(ks[0])) + "</span></div>" + rpChart(host, nw, labs, function (v) { return compact(v).replace(/^\+/, ""); }, false);
+  }
+
+  /* 5. where the money really goes: payees and labels in the chosen range */
+  function renderPayee() {
+    var host = rpBox("payee"); if (!host) return;
+    var R = fRange(), P = {}, Lb = {}, skip = { recurring: 1, subscription: 1, installment: 1 };
+    var add = function (map, name, a) { var key = name.toLowerCase(), o = map[key] || (map[key] = { n: name, v: 0, c: 0 }); o.v += a; o.c++; };
+    state.tx.forEach(function (t) {
+      if (!validR(t) || t.kind !== "out" || !inRange(t.date, R)) return;
+      var a = conv(t.amount, wmap[t.wallet].cur, null, t.date), p = String(t.payee || "").trim();
+      if (p) add(P, p, a);
+      (Array.isArray(t.labels) ? t.labels : String(t.labels || "").split(",")).forEach(function (l) { l = String(l).trim(); if (l && !skip[l.toLowerCase()]) add(Lb, l, a); });
+    });
+    var top = function (map) { return Object.keys(map).map(function (k) { return map[k]; }).sort(function (x, y) { return y.v - x.v; }).slice(0, 5); };
+    var sec = function (title, list) {
+      if (!list.length) return ""; var mx = list[0].v || 1;
+      return '<h4 class="rp-h">' + title + '</h4><ul class="rp-list">' + list.map(function (o) { return rpRow(esc(o.n), o.c + (o.c === 1 ? " payment" : " payments"), D(o.v), "", o.v / mx * 100); }).join("") + "</ul>";
+    };
+    host.innerHTML = (sec("Payees", top(P)) + sec("Labels", top(Lb))) || '<p class="empty">Add a payee or label when you log an expense and the biggest ones will show here for ' + esc(fShort(R)) + ".</p>";
+  }
+
+  /* 6. card balances and installments still to pay */
+  function renderDebt() {
+    var host = rpBox("debt"); if (!host) return;
+    var b = balances(), cards = [], inst = [];
+    state.wallets.forEach(function (w) { if (!isCredit(w) || w.hidden) return; var owed = -(b[w.id] || 0); if (owed > 0) cards.push({ w: w, owed: owed, v: conv(owed, w.cur) }); });
+    cards.sort(function (x, y) { return y.v - x.v; });
+    state.recs.forEach(function (r) {
+      var w = r && wmap[r.wallet]; if (!w || r.type !== "installment" || r.active === false) return;
+      var n = r.count || 1, el = 0, nxt = "", k, sdl = r.mode === "amortize" ? stmtDates(r) : null;
+      for (k = 1; k <= n; k++) { var dk = sdl ? sdl[k - 1] : addMonths(r.start, k); if (dk <= todayStr) el++; else if (!nxt) nxt = dk; }
+      if (el >= n) return;
+      var sc = instCalc(r.total || 0, n, sdl ? r.rateType : "none", r.rate), rest = sc.rows.slice(el);
+      inst.push({ r: r, n: n, el: el, nxt: nxt, p: conv(rpSum(rest, function (x) { return x.prin; }), w.cur), i: conv(rpSum(rest, function (x) { return x.int; }), w.cur) });
+    });
+    inst.sort(function (x, y) { return x.nxt < y.nxt ? -1 : 1; });
+    if (!cards.length && !inst.length) { host.innerHTML = '<p class="empty">No card balances or active installments. Nice.</p>'; return; }
+    var tc = rpSum(cards, function (x) { return x.v; }), ti = rpSum(inst, function (x) { return x.p; }), tint = rpSum(inst, function (x) { return x.i; });
+    host.innerHTML = rpStat([["Cards owed", D(tc), tc > 0 ? "loss" : ""], ["Installments left", D(ti)], ["Interest left", D(tint)]]) +
+      (cards.length ? '<h4 class="rp-h">Cards</h4><ul class="rp-list">' + cards.slice(0, 5).map(function (x) {
+        var nd = nextDue(x.w.due), sub = (x.w.limit > 0 ? Math.round(x.owed / x.w.limit * 100) + "% of limit" : "No limit set") + (nd ? " · due " + fmtShort(nd.date) : "");
+        return rpRow(esc(x.w.name), esc(sub), D(x.v), "loss", x.w.limit > 0 ? x.owed / x.w.limit * 100 : null);
+      }).join("") + "</ul>" : "") +
+      (inst.length ? '<h4 class="rp-h">Installments</h4><ul class="rp-list">' + inst.slice(0, 5).map(function (x) {
+        return rpRow(esc(x.r.name || x.r.cat || "Installment"), (x.n - x.el) + " of " + x.n + " left · next " + esc(fmtShort(x.nxt)) + (x.i > 0 ? " · " + D(x.i) + " interest" : ""), D(x.p), "", x.el / x.n * 100);
+      }).join("") + "</ul>" : "");
+  }
+
+  /* 7. how much of the net worth change came from exchange rates */
+  function renderFx() {
+    var host = rpBox("fx"); if (!host) return;
+    if (!state.wallets.some(function (w) { return !w.noRep && w.cur !== state.disp; })) { host.innerHTML = '<p class="empty">All your accounts are in ' + esc(state.disp) + ", so exchange rates do not move your net worth.</p>"; return; }
+    var ks = rpMonths(6), rows = ks.map(function (k) {
+      var pk = mAdd(k, -1), s = rpNW(rpEnd(pk), rpEnd(pk)), e = rpEnd(k), c = rpNW(e, rpEnd(pk)), f = rpNW(e, e);
+      return { k: k, real: c - s, fx: f - c, tot: f - s };
+    }).reverse(), cur = rows[0];
+    host.innerHTML = '<div class="cfhead"><span>' + esc(rpMon(cur.k)) + "</span><span>net worth change</span></div>" +
+      rpStat([["Total", D(cur.tot, true), cls(cur.tot)], ["Saving & spending", D(cur.real, true), cls(cur.real)], ["Exchange rates", D(cur.fx, true), cls(cur.fx)]]) +
+      (rows.length > 1 ? '<h4 class="rp-h">Earlier months</h4><ul class="rp-list">' + rows.slice(1).map(function (r) { return rpRow(esc(rpMon(r.k)), "Saving & spending " + D(r.real, true), D(r.fx, true), cls(r.fx)); }).join("") + "</ul>" : "");
+  }
+  function renderInsights() { [renderMom, renderPace, renderUpc, renderTrend, renderPayee, renderDebt, renderFx].forEach(function (f) { try { f(); } catch (e) {} }); }
   function renderDash() {
     applyLayout(); renderBudgets(); renderAccounts(); renderCards(); renderOther(); renderCashflow(); renderActivity(); renderDaily(); renderDonut(); renderGoals();
+    if (state.view === "rep") renderInsights();
   }
   function closeGoalForm() {
     gFormOpen = false; gEditId = null; $("#gName").value = ""; $("#gTarget").value = ""; $("#gSaved").value = ""; $("#gErr").textContent = "";
@@ -5485,8 +5725,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   });
 
   /* ===== Customizable dashboard: drag to reorder, corner to resize ===== */
-  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cashflow", 6], ["daily", 6], ["budgets", 6], ["savings", 6], ["cbudget", 12], ["rexp", 6], ["rinc", 6]];
-  var REP_PIDS = ["cashflow", "daily", "budgets", "savings", "cbudget", "rexp", "rinc"];
+  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cashflow", 6], ["mom", 6], ["pace", 6], ["daily", 6], ["upc", 6], ["budgets", 6], ["savings", 6], ["trend", 6], ["cbudget", 12], ["payee", 6], ["debt", 6], ["fx", 6], ["rexp", 6], ["rinc", 6]];
+  var REP_PIDS = ["cashflow", "daily", "budgets", "savings", "cbudget", "rexp", "rinc", "mom", "pace", "upc", "trend", "payee", "debt", "fx"];
   function narrowGrid() { return window.matchMedia("(max-width: 899px)").matches; }
   function wgrp(pid) { return REP_PIDS.indexOf(pid) >= 0 ? "rep" : "dash"; }
   function curGrp() { return state.view === "rep" ? "rep" : "dash"; }
@@ -5528,7 +5768,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     tray.innerHTML = '<span class="tl">Hidden widgets</span>' + (hidHere.length ? hidHere.map(function (pid) { return '<button type="button" class="btn sm" data-showw="' + pid + '">+ ' + esc(WNAMES[pid]) + "</button>"; }).join("") : '<span class="hint" style="display:inline">None. Use the red Hide pill on a widget to remove it.</span>');
     $("#dEmpty").hidden = dEdit || DL_DEF.some(function (d) { return wgrp(d[0]) === curGrp() && L.hidden.indexOf(d[0]) < 0; });
   }
-  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", cashflow: "Cash flow", daily: "Daily expenses", activity: "Recent activity", expenses: "All expenses", budgets: "Budgets", savings: "My savings", cbudget: "Monthly budget", rexp: "Spending by category", rinc: "Income by category" };
+  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", cashflow: "Cash flow", daily: "Daily expenses", activity: "Recent activity", expenses: "All expenses", budgets: "Budgets", savings: "My savings", cbudget: "Monthly budget", rexp: "Spending by category", rinc: "Income by category", mom: "This period vs last", pace: "Pace & safe to spend", upc: "Upcoming commitments", trend: "Savings & net worth", payee: "Payees & labels", debt: "Cards & installments", fx: "Exchange-rate effect" };
   [].forEach.call(dGrid.querySelectorAll(".dp"), function (el) {
     var b = document.createElement("button"); b.type = "button"; b.className = "dx"; b.textContent = "✕ Hide"; b.setAttribute("aria-label", "Hide " + (WNAMES[el.getAttribute("data-pid")] || "widget")); el.appendChild(b);
   });
