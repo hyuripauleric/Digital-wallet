@@ -65,106 +65,77 @@
 .mk-item.lift .mk-grip { cursor: grabbing; color: var(--ink); }
 .mk-list.flash .mk-px, .mk-list.flash .mk-chg { animation: mkfade 1.2s ease both; }
 @keyframes mkfade { from { opacity: .2; } to { opacity: 1; } }
-/* Currency: clean monthly closing table */
-#rTable.rclean .tw { border: 0; background: none; box-shadow: none; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-#rTable.rclean .t { display: table; table-layout: fixed; width: 100%; border-collapse: collapse; }
-#rTable.rclean .t thead { display: table-header-group; }
-#rTable.rclean .t tbody { display: table-row-group; }
-#rTable.rclean .t tr { display: table-row; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; gap: 0; }
-#rTable.rclean .t th { white-space: nowrap; overflow-wrap: normal; text-align: left; padding: 6px 6px 12px; background: none; font-size: 11px; letter-spacing: .09em; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--hair); }
-#rTable.rclean .t td, #rTable.rclean .t td:first-child, #rTable.rclean .t td:last-child { display: table-cell; text-align: left; padding: 0 6px; height: 56px; border: 0; border-top: 1px solid var(--hair); font-size: 14px; min-width: 0; white-space: nowrap; vertical-align: middle; }
-#rTable.rclean .t tbody tr:first-child td { border-top: 0; }
-#rTable.rclean .t tbody tr { transition: background .4s ease; }
-#rTable.rclean .t tbody tr:hover td { background: transparent; }
-#rTable.rclean .t tbody tr:hover { background: var(--hover); }
-#rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { width: 18%; font-family: var(--font-body); color: var(--ink); }
-#rTable.rclean .t th:first-child { color: var(--muted); }
-#rTable.rclean .t .mm { display: inline-block; width: 2.4em; }
-#rTable.rclean .t .yy { display: inline-block; font-variant-numeric: tabular-nums; }
-#rTable.rclean .t td:first-child { font-weight: 500; font-size: 14px; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { #rTable.rclean .t td:first-child { font-size: 12.5px; } }
-#rTable.rclean .t tr.open td:first-child { font-weight: 700 !important; }
-#rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { width: 22%; }
-#rTable.rclean .t input[type="number"] { width: calc(100% + 12px); max-width: none; min-width: 0; height: 32px; min-height: 0; padding: 0 5px; margin-left: -6px; box-sizing: border-box; border: 1px solid transparent; border-radius: 8px; background: transparent; box-shadow: none; font: inherit; font-variant-numeric: tabular-nums; text-align: left; color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; -moz-appearance: textfield; appearance: textfield; transition: border-color .35s ease, background .35s ease; }
-#rTable.rclean .t input[type="number"]::-webkit-inner-spin-button, #rTable.rclean .t input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-#rTable.rclean .t input[type="number"]:not(:disabled):hover { border-color: var(--hair); }
-#rTable.rclean .t input[type="number"]:focus { outline: none; border-color: var(--accent); background: var(--hover); }
-#rTable.rclean .t input[type="number"]:disabled { cursor: default; }
-.rpill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 9px; border: 1px solid var(--hair); border-radius: 999px; background: transparent; color: var(--muted); font: 500 11.5px var(--font-body); letter-spacing: .02em; transition: color .35s ease, border-color .35s ease, background .35s ease; }
-.rpill svg { width: 12px; height: 12px; display: block; flex: none; }
-.rpill:hover { color: var(--ink); background: var(--hover); }
-.rpill.ul { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
-.rpill.live { color: var(--win); border-color: color-mix(in srgb, var(--win) 35%, transparent); }
-.rdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; animation: rpulse 2.6s ease-in-out infinite; }
-@keyframes rpulse { 50% { opacity: .35; } }
-@media (max-width: 560px) {
-  #rTable.rclean .t th { padding: 6px 3px 10px; font-size: 9.5px; letter-spacing: .02em; }
-  #rTable.rclean .t td, #rTable.rclean .t td:first-child, #rTable.rclean .t td:last-child { padding: 0 3px; height: 52px; font-size: 12px; }
-  #rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { width: 18%; }
-  #rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { width: 10%; }
-  #rTable.rclean .t input[type="number"] { width: calc(100% + 6px); padding: 0 2px; margin-left: -3px; }
-  .rpill { width: 28px; height: 28px; padding: 0; justify-content: center; }
-  .rpill .lt { display: none; }
-}
-/* Currency: panel layout */
-#curPane > .panel { padding: 20px 22px 18px; }
-#curPane .mk-top { align-items: center; gap: 12px; }
-#curPane .mk-top h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
-#curPane .mk-btns { gap: 8px; flex-wrap: nowrap; }
-#curPane .mk-btns .btn { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: transparent; font-size: 12.5px; font-weight: 500; color: var(--ink); transition: background .35s ease, border-color .35s ease, opacity .35s ease; }
-#curPane .mk-btns .btn:hover { background: var(--hover); border-color: var(--hair); }
-#curPane .mk-btns #rFetch { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-#curPane .mk-btns #rFetch:hover { opacity: .88; background: var(--ink); }
+/* Currency: minimal closing-rates table */
+#curPane > .panel { padding: 22px 20px 18px; }
+#curPane .mk-top { align-items: center; gap: 12px; position: relative; }
+#curPane .mk-top h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 #curPane #rSubT { margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--muted); }
-#curPane .mk-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; margin: 16px 0 14px; padding: 0; border: 0; }
-#curPane .mk-ctl .field { width: auto; min-width: 0; margin: 0; }
-#curPane .mk-ctl .field label { display: block; margin: 0 0 6px 2px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#curPane .mk-ctl select { width: 100%; height: 40px; min-height: 0; padding: 0 12px; border: 1px solid var(--hair); border-radius: 12px; background-color: var(--hover); font-size: 14px; font-weight: 500; transition: border-color .3s ease, background-color .3s ease; }
-#curPane .mk-ctl select:hover, #curPane .mk-ctl select:focus { border-color: var(--accent); outline: none; }
+.rmore { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: background .3s ease, color .3s ease; }
+.rmore:hover, .rmore[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
+.rmore svg { width: 18px; height: 18px; display: block; }
+.rmenu { position: absolute; top: 40px; right: 0; z-index: 6; min-width: 168px; padding: 6px; border: 1px solid var(--hair); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.rmenu[hidden] { display: none; }
+.rmenu button { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: 500 13.5px var(--font-body); text-align: left; cursor: pointer; }
+.rmenu button:hover { background: var(--hover); }
+.rmenu button:disabled { opacity: .5; cursor: default; }
+.rmenu svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
+#curPane .mk-ctl { display: grid; grid-template-columns: 1fr 1.25fr .85fr; gap: 14px; align-items: end; margin: 18px 0 8px; padding: 0 0 0 10px; border: 0; }
+#curPane .mk-ctl .field { width: auto; min-width: 0; margin: 0; flex: 0 1 auto; }
+#curPane .mk-ctl .field label { display: block; margin: 0 0 2px; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--muted); white-space: nowrap; }
+#curPane .mk-ctl select { width: 100%; max-width: 100%; text-overflow: ellipsis; height: 30px; min-height: 0; padding: 0 16px 0 0; margin-left: -1px; border: 0; border-radius: 0; background-color: transparent; box-shadow: none; font-size: 15px; font-weight: 600; color: var(--ink); cursor: pointer; }
+#curPane .mk-ctl select:focus { outline: none; color: var(--accent); }
 #curPane #rNote { margin: 14px 2px 0; font-size: 12px; color: var(--muted); }
 #curPane .mk-fine { margin: 6px 2px 0; font-size: 11px; line-height: 1.5; opacity: .7; }
-#rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { text-align: right; padding-right: 4px; }
-#rTable.rclean .t td { font-size: 15px; }
-#rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { width: 17%; }
-#rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { width: 16%; }
-#rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { padding-left: 2px; }
+.rt { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.rt th { padding: 10px 6px 10px; text-align: right; font: 600 10.5px/1 var(--font-body); letter-spacing: .1em; color: var(--muted); border-bottom: 1px solid var(--hair); white-space: nowrap; }
+.rt th:first-child { width: 25%; text-align: left; padding-left: 10px; }
+.rt td, .rt tbody th { height: 54px; padding: 0 6px; border-bottom: 1px solid var(--hair); text-align: right; vertical-align: middle; }
+.rt tbody tr:last-child td, .rt tbody tr:last-child th { border-bottom: 0; }
+.rt th:last-child, .rt td:last-child { padding-right: 12px; }
+.rt tbody th { width: 25%; padding-left: 10px; text-align: left; letter-spacing: 0; }
+.rt-m { display: inline-flex; align-items: center; gap: 7px; height: 32px; margin: 0 0 0 -4px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 500 14.5px var(--font-body); cursor: pointer; transition: background .3s ease; }
+.rt-m:hover { background: var(--hover); }
+.rt-m svg { width: 12px; height: 12px; flex: none; color: var(--muted); opacity: .75; }
+.rt-m.ul svg { color: var(--accent); opacity: 1; }
+.rt-m .rdot { width: 6px; height: 6px; margin: 0 3px 0 3px; color: var(--win); }
+.rt input[type="number"] { display: block; width: 100%; min-width: 0; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; box-shadow: none; outline: none; font: 500 14.5px var(--font-body); font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; -moz-appearance: textfield; appearance: textfield; transition: border-color .3s ease, color .3s ease; }
+.rt input[type="number"]::-webkit-inner-spin-button, .rt input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.rt input[type="number"]:not(:disabled) { color: var(--ink); -webkit-text-fill-color: var(--ink); }
+.rt input[type="number"]:not(:disabled):hover { border-bottom-color: var(--hair); }
+.rt input[type="number"]:focus { border-bottom-color: var(--accent); }
+.rt input[type="number"]:disabled { cursor: default; }
+.rt tr.open td, .rt tr.open th { background: var(--hover); border-bottom-color: transparent; }
+.rt tr.open th { border-radius: 12px 0 0 12px; }
+.rt tr.open td:last-child { border-radius: 0 12px 12px 0; }
+.rt tr.open .rt-m { font-weight: 700; }
+.rt tr.open input[type="number"] { font-weight: 700; }
+.rdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; animation: rpulse 2.6s ease-in-out infinite; }
+@keyframes rpulse { 50% { opacity: .35; } }
+@media (min-width: 700px) { #rTable, #curPane .mk-ctl { max-width: 720px; } }
 @media (max-width: 560px) {
-  #curPane > .panel { padding: 16px 14px 14px; }
-  #curPane .mk-top h3 { font-size: 16px; }
-  #curPane .mk-btns .btn { padding: 0 11px; }
-  #curPane .mk-ctl { gap: 8px; grid-template-columns: 1fr 1.3fr .8fr; }
-  #curPane .mk-ctl select { height: 38px; padding: 0 6px; border-radius: 10px; font-size: 12.5px; }
-  #curPane .mk-ctl .field label { font-size: 9.5px; letter-spacing: .05em; }
-  #rTable.rclean .t td, #rTable.rclean .t td:first-child, #rTable.rclean .t td:last-child { font-size: 13px; }
-  #rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { padding-right: 0; width: 10%; }
-  #rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { width: 20%; }
+  #curPane > .panel { padding: 18px 12px 14px; }
+  #curPane .mk-top h3 { font-size: 17px; }
+  #curPane .mk-ctl { gap: 10px; padding-left: 6px; }
+  #curPane .mk-ctl select { font-size: 13.5px; }
+  .rt th { padding-left: 3px; padding-right: 3px; font-size: 10px; letter-spacing: .06em; }
+  .rt th:first-child, .rt tbody th { padding-left: 6px; width: 23%; }
+  .rt td { padding: 0 3px; }
+  .rt th:last-child, .rt td:last-child { padding-right: 10px; }
+  .rt input[type="number"], .rt-m { font-size: 13.5px; }
+  .rt input[type="number"] { padding: 0; }
 }
-/* Currency: one card per month, one box per rate */
-#rTable.rcards .mcards { display: grid; gap: 12px; }
-.mcard { padding: 14px; border: 1px solid var(--hair); border-radius: 20px; background: color-mix(in srgb, var(--surface) 60%, transparent); box-shadow: inset 0 1px 0 var(--edge); }
-.mcard.live { border-color: color-mix(in srgb, var(--win) 40%, var(--hair)); background: linear-gradient(160deg, color-mix(in srgb, var(--win) 9%, transparent), transparent 60%), color-mix(in srgb, var(--surface) 60%, transparent); }
-.mc-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px 2px; }
-.mc-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.mn { font: 700 17px/1.2 var(--font-display); letter-spacing: -.01em; color: var(--ink); }
-.mn .my { margin-left: 7px; font-weight: 500; color: var(--muted); }
-.mc-s { font-size: 11.5px; letter-spacing: .01em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
-.rtile { display: flex; flex-direction: column; gap: 9px; min-width: 0; margin: 0; padding: 10px 12px 11px; border: 1px solid var(--hair); border-radius: 14px; background: var(--hover); cursor: text; transition: border-color .3s ease, background .3s ease, box-shadow .3s ease; }
-.rtile:not(.is-lk):hover { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
-.rtile:focus-within { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-.rtile.is-lk { cursor: default; background: transparent; }
-.rt-h { display: flex; align-items: center; gap: 8px; }
-.rt-c { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 11px/1 var(--font-body); }
-.rt-k { font: 600 11px/1 var(--font-body); letter-spacing: .09em; color: var(--muted); }
-.rtile input[type="number"] { display: block; width: 100%; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; font: 600 19px/1.2 var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -.01em; text-align: left; color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; -moz-appearance: textfield; appearance: textfield; }
-.rtile input[type="number"]::-webkit-inner-spin-button, .rtile input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.rtile input[type="number"]:disabled { cursor: default; }
-.mcard .rpill { width: auto; height: 28px; padding: 0 12px 0 10px; flex: none; }
-.mcard .rpill .lt { display: inline; }
-@media (max-width: 560px) {
-  .mcard { padding: 12px; border-radius: 18px; }
-  .mc-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rtile input[type="number"] { font-size: 17px; }
+@media (max-width: 359px) {
+  #curPane > .panel { padding-left: 8px; padding-right: 8px; }
+  .rt th, .rt td { padding-left: 2px; padding-right: 2px; }
+  .rt th:first-child, .rt tbody th { padding-left: 4px; width: 22%; }
+  .rt th:last-child, .rt td:last-child { padding-right: 6px; }
+  .rt th { font-size: 9px; letter-spacing: .04em; }
+  .rt input[type="number"], .rt-m { font-size: 12.5px; }
+  .rt-m { gap: 4px; }
+  #curPane .mk-ctl { grid-template-columns: 1fr 1fr; gap: 10px 14px; padding-left: 4px; }
+  #curPane .mk-ctl .field:nth-child(2) { grid-column: 1 / -1; order: 3; }
+  #curPane .mk-ctl select { font-size: 13px; }
+  #curPane .mk-ctl .field label { font-size: 9px; letter-spacing: .06em; }
 }
 /* Reports: insight panels */
 .dp[data-pid="mom"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 20V10M12 20V4M6 20v-6'/%3E%3C/svg%3E"); }
@@ -1600,7 +1571,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     </section>
     <div id="curPane">
     <section class="panel" aria-label="Monthly closing rates">
-      <div class="mk-top"><h3>Monthly closing rates</h3><div class="mk-btns"><button type="button" class="btn sm" id="rFetch">Update rates</button><button type="button" class="btn sm" id="rReset" title="Reset latest rates">Reset</button></div></div>
+      <div class="mk-top"><h3>Monthly closing rates</h3><button type="button" class="rmore" id="rMore" aria-haspopup="true" aria-expanded="false" aria-label="More" title="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button><div class="rmenu" id="rMenu" hidden><button type="button" id="rFetch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg><span>Update rates</span></button><button type="button" id="rReset" title="Reset latest rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Reset latest</span></button></div></div>
       <p class="legend" id="rSubT"></p>
       <div class="mk-ctl">
         <div class="field"><label for="disp">Amounts in</label><select id="disp"></select></div>
@@ -4684,23 +4655,23 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var ys = Object.keys(yr).sort().reverse(); if (ys.indexOf(String(rYear)) < 0) rYear = +ys[0];
     $("#rBase").innerHTML = CODES.map(function (k) { return '<option value="' + k + '">' + esc(CUR[k].sym + " " + CUR[k].name) + "</option>"; }).join(""); $("#rBase").value = rBase;
     $("#rYear").innerHTML = ys.map(function (y) { return "<option>" + y + "</option>"; }).join(""); $("#rYear").value = String(rYear);
-    var cols = CODES.filter(function (k) { return k !== rBase; });
-    var dpc = {}; cols.forEach(function (c) { var v = state.rates[c] / state.rates[rBase]; dpc[c] = 2; });
+    var cols = ["PHP", "GBP", "JPY", "AUD", "USD"].filter(function (k) { return k !== rBase && CODES.indexOf(k) >= 0; });
+    var dpc = {}; cols.forEach(function (c) { var v = state.rates[c] / state.rates[rBase]; dpc[c] = v >= 0.1 ? 2 : 6; });
     var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-    var cards = keys.filter(function (k) { return k.indexOf(rYear + "-") === 0; }).map(function (k) {
-      var L = state.locks[k], R = L || state.rates, locked = L && !L._u, tip, cls, ic, lb;
-      if (!L) { cls = "live"; lb = "live"; ic = '<i class="rdot"></i>'; tip = "Open month, follows the live rate (" + srcLabel(state.rsrc.s, state.rsrc.d) + "). Tap to lock it now."; }
-      else if (locked) { cls = "lk"; lb = "locked"; ic = SV + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; tip = "Locked (" + srcLabel(L._src, L._at) + "). Tap to unlock."; }
-      else { cls = "ul"; lb = "unlocked"; ic = SV + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg>'; tip = "Unlocked (" + srcLabel(L._src, L._at) + "). Tap to lock."; }
-      var pill = '<button type="button" class="rpill ' + cls + '" data-lk="' + k + '" title="' + esc(tip) + '" aria-label="' + esc(fmtMonth(k) + ": " + tip) + '">' + ic + '<span class="lt">' + lb + "</span></button>";
-      var pp = k.split("-"), cap = srcLabel(L ? L._src : state.rsrc.s, L ? L._at : state.rsrc.d);
-      var tiles = cols.map(function (c) {
-        return '<label class="rtile' + (locked ? " is-lk" : "") + '"><span class="rt-h"><span class="rt-c">' + esc(CUR[c].sym) + '</span><span class="rt-k">' + c + '</span></span>' +
-          '<input type="number" step="any" min="0" inputmode="decimal" data-rc="' + c + '" data-rm="' + k + '" value="' + (R[c] / R[rBase]).toFixed(dpc[c]) + '"' + (locked ? " disabled" : "") + ' aria-label="' + esc(fmtMonth(k) + ": " + c + " per 1 " + rBase) + '"></label>';
+    var rows = keys.filter(function (k) { return k.indexOf(rYear + "-") === 0; }).map(function (k) {
+      var L = state.locks[k], R = L || state.rates, locked = L && !L._u, tip, cls, ic;
+      if (!L) { cls = "live"; ic = '<i class="rdot"></i>'; tip = "Open month, follows the live rate (" + srcLabel(state.rsrc.s, state.rsrc.d) + "). Tap to lock it now."; }
+      else if (locked) { cls = "lk"; ic = SV + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; tip = "Locked (" + srcLabel(L._src, L._at) + "). Tap to unlock."; }
+      else { cls = "ul"; ic = SV + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg>'; tip = "Unlocked (" + srcLabel(L._src, L._at) + "). Tap to lock."; }
+      var mn = MONTHS[+k.split("-")[1] - 1].slice(0, 3);
+      var head = '<th scope="row"><button type="button" class="rt-m ' + cls + '" data-lk="' + k + '" title="' + esc(tip) + '" aria-label="' + esc(fmtMonth(k) + ": " + tip) + '"><span>' + esc(mn) + "</span>" + ic + "</button></th>";
+      var tds = cols.map(function (c) {
+        return '<td><input type="number" step="any" min="0" inputmode="decimal" data-rc="' + c + '" data-rm="' + k + '" value="' + (R[c] / R[rBase]).toFixed(dpc[c]) + '"' + (locked ? " disabled" : "") + ' aria-label="' + esc(fmtMonth(k) + ": " + c + " per 1 " + rBase) + '"></td>';
       }).join("");
-      return '<article class="mcard' + (L ? "" : " live") + '"><header class="mc-h"><div class="mc-t"><span class="mn">' + esc(MONTHS[+pp[1] - 1]) + '<span class="my">' + pp[0] + '</span></span><small class="mc-s">' + esc(cap) + '</small></div>' + pill + '</header><div class="mc-g">' + tiles + '</div></article>';
+      return '<tr class="' + (L ? "" : "open") + '">' + head + tds + "</tr>";
     });
-    $("#rTable").innerHTML = cards.length ? '<div class="mcards">' + cards.join("") + '</div>' : '<p class="empty">Nothing in this range.</p>';
+    var thead = "<thead><tr><th>Month</th>" + cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr></thead>";
+    $("#rTable").innerHTML = rows.length ? '<table class="rt">' + thead + "<tbody>" + rows.join("") + "</tbody></table>" : '<p class="empty">Nothing in this range.</p>';
     $("#rSubT").textContent = "How much of each currency 1 " + CUR[rBase].sym + " buys";
     $("#rNote").textContent = rateNote || "Type over any rate to override it. Locked months stay put until you unlock them.";
   }
@@ -5032,6 +5003,14 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     saveLocks(); render();
   });
   $("#rReset").addEventListener("click", function () { state.rates = Object.assign({}, DEF_RATES); state.rsrc = { s: "ECB", d: NOV[0] }; saveRates(); rateNote = "Latest rates reset to the ECB rates of " + fmtDate(NOV[0]) + "."; render(); });
+  (function () {
+    var mb = $("#rMore"), mm = $("#rMenu");
+    function shut() { mm.hidden = true; mb.setAttribute("aria-expanded", "false"); }
+    mb.addEventListener("click", function (e) { e.stopPropagation(); var open = mm.hidden; mm.hidden = !open; mb.setAttribute("aria-expanded", open ? "true" : "false"); });
+    mm.addEventListener("click", function () { setTimeout(shut, 0); });
+    document.addEventListener("click", function (e) { if (!mm.hidden && !mm.contains(e.target)) shut(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !mm.hidden) shut(); });
+  })();
   function okj(r) { if (!r.ok) throw new Error("http"); return r.json(); }
   var LSRC = [
     function () { return fetch("https://open.er-api.com/v6/latest/USD").then(okj).then(function (j) { if (j.result !== "success") throw new Error("bad"); return { r: j.rates, d: new Date().toISOString() }; }); },
@@ -5065,11 +5044,11 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   }
   setInterval(function () { refreshLive(false).then(function (c) { if (c) render(); }); }, 600000);
   $("#rFetch").addEventListener("click", function () {
-    var b = this; b.disabled = true; b.textContent = "Updating…";
+    var b = this; b.disabled = true; b.lastElementChild.textContent = "Updating…";
     refreshLive(true).then(function (ok) {
       rateNote = ok ? "Live rates updated at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ". Only the open month uses them; closed months keep their closing rates."
         : "Could not reach the live rate service from this page, so rates are unchanged. Outside requests are often blocked here, and live updates work when the file is opened in your own browser. You can also type a rate over any cell.";
-      b.disabled = false; b.textContent = "Update rates"; render();
+      b.disabled = false; b.lastElementChild.textContent = "Update rates"; render();
     });
   });
 
