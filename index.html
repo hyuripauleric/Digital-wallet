@@ -472,6 +472,20 @@ form { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid v
 .msub.warn { color: var(--loss); }
 .plan { display: flex; flex-direction: column; gap: 12px; }
 .plan .cfhead, .plan .cfstats, .plan .msub { margin: 0; }
+.dp[data-pid="calc"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='20' x='4' y='2' rx='2'/%3E%3Cpath d='M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01'/%3E%3C/svg%3E"); }
+.calc { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 340px; margin: 0 auto; outline: none; }
+.cdisp { text-align: right; padding: 6px 4px 2px; min-height: 66px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+.cx { font: 12.5px var(--font-num); color: var(--muted); min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv { font: 600 32px var(--font-num); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ckeys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ck { height: 48px; border-radius: 14px; border: 1px solid var(--hair); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font: 500 17px var(--font-num); cursor: pointer; transition: background-color 0.15s, transform 0.1s, border-color 0.15s; }
+.ck:hover { border-color: var(--accent); }
+.ck:active { transform: scale(0.96); }
+.ck.op { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ck.fn { color: var(--muted); }
+.ck.eq { background: var(--accent); border-color: transparent; color: #fff; }
+.ck.w2 { grid-column: span 2; }
+.calc:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 16px; }
 .pbadge { padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--hair); }
 .pbadge.ok { color: var(--win); background: color-mix(in srgb, var(--win) 12%, transparent); }
 .pbadge.warn { color: #d99a1e; background: rgba(217, 154, 30, 0.13); }
@@ -1528,9 +1542,9 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <div class="phead"><h3>Monthly plan</h3><button type="button" class="btn sm" id="bEdit" aria-expanded="false" aria-controls="bForm">Set plan</button></div>
       <div id="bMeter"></div>
       <form id="bForm" hidden novalidate>
-        <div class="field"><label for="bInc">Monthly net income</label><input type="text" id="bInc" inputmode="decimal" placeholder="Take-home pay per month (blank = none)" autocomplete="off"></div>
-        <div class="field"><label for="bAmt">Monthly budget</label><input type="text" id="bAmt" inputmode="decimal" placeholder="Most you plan to spend (blank = none)" autocomplete="off"></div><select id="bCur" hidden aria-hidden="true"></select>
-        <div class="field"><label for="bGoal">Monthly savings target</label><input type="text" id="bGoal" inputmode="decimal" placeholder="Amount you want to save (blank = none)" autocomplete="off"></div>
+        <div class="field"><label for="bInc">Monthly net income</label><input type="text" id="bInc" inputmode="decimal" placeholder="Amount" autocomplete="off"></div>
+        <div class="field"><label for="bAmt">Monthly budget</label><input type="text" id="bAmt" inputmode="decimal" placeholder="Amount" autocomplete="off"></div><select id="bCur" hidden aria-hidden="true"></select>
+        <div class="field"><label for="bGoal">Monthly savings target</label><input type="text" id="bGoal" inputmode="decimal" placeholder="Amount" autocomplete="off"></div>
         <p class="err" id="bErr" role="alert"></p>
         <div class="formbtns"><button class="btn primary" type="submit">Save plan</button><button class="btn" type="button" id="bCancel">Cancel</button></div>
       </form>
@@ -1548,6 +1562,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         <div id="rp_debt"></div>
       </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 
+<div class="dp" data-pid="calc"><div class="dh">⠿ Calculator</div><section class="panel" aria-label="Calculator">
+        <div class="phead"><h3>Calculator</h3></div>
+        <div class="calc" id="calcBox" tabindex="0" aria-label="Calculator, keyboard enabled"><div class="cdisp" aria-live="polite"><div class="cx" id="calcX"></div><div class="cv" id="calcV">0</div></div><div class="ckeys" id="calcKeys"></div></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
         </div>
         <p class="empty" id="dEmpty" hidden>All widgets are hidden. Choose Customize layout to add them back.</p>
       </div>
@@ -5766,9 +5784,59 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     saveBudgets(); closeBudgetForm();
   });
 
+  /* ===== Calculator widget: tap the keys or type on the keyboard ===== */
+  (function () {
+    var box = $("#calcBox"), keys = $("#calcKeys"), X = $("#calcX"), V = $("#calcV"), expr = "", done = false;
+    var KEYS = [["C", "clr", "fn"], ["\u232b", "bk", "fn"], ["%", "%", "fn"], ["\u00f7", "/", "op"], ["7"], ["8"], ["9"], ["\u00d7", "*", "op"], ["4"], ["5"], ["6"], ["\u2212", "-", "op"], ["1"], ["2"], ["3"], ["+", "+", "op"], ["0", "0", "w2"], [".", "."], ["=", "=", "eq"]];
+    keys.innerHTML = KEYS.map(function (k) { return '<button type="button" class="ck ' + (k[2] || "") + '" data-k="' + (k[1] || k[0]) + '" tabindex="-1">' + k[0] + "</button>"; }).join("");
+    function pretty(t) { return t.replace(/\*/g, "\u00d7").replace(/\//g, "\u00f7").replace(/-/g, "\u2212"); }
+    function evalE(t) {
+      var tk = t.match(/\d*\.?\d+|\d+\.|[+\-*\/%]/g) || [], i = 0;
+      if (tk.join("") !== t) return NaN;
+      function factor() {
+        var neg = false; while (tk[i] === "-") { neg = !neg; i++; }
+        var n = parseFloat(tk[i]); if (!isFinite(n)) return NaN; i++;
+        while (tk[i] === "%") { n /= 100; i++; }
+        return neg ? -n : n;
+      }
+      function term() { var v = factor(); while (tk[i] === "*" || tk[i] === "/") { var o = tk[i++], r = factor(); v = o === "*" ? v * r : v / r; } return v; }
+      var v = term(); while (tk[i] === "+" || tk[i] === "-") { var o = tk[i++], r = term(); v = o === "+" ? v + r : v - r; }
+      return i === tk.length ? v : NaN;
+    }
+    function fmt(n) { return Math.abs(n) >= 1e15 ? String(n) : (Math.round(n * 1e10) / 1e10).toLocaleString("en-US", { maximumFractionDigits: 10 }); }
+    function show() {
+      var hasOp = /[+\-*\/%]/.test(expr.replace(/^-/, "")), r = expr ? evalE(expr) : 0;
+      X.textContent = expr && hasOp ? pretty(expr) : "";
+      V.textContent = !expr ? "0" : hasOp ? (isFinite(r) ? fmt(r) : Math.abs(r) === Infinity ? "Error" : "…") : (expr.slice(-1) === "." || /\.\d*0$/.test(expr) ? expr : isFinite(r) ? fmt(r) : expr);
+    }
+    function press(k) {
+      var last = expr.slice(-1), isOp = /[+\-*\/]/.test(k);
+      if (k === "clr") { expr = ""; done = false; }
+      else if (k === "bk") { expr = expr.slice(0, -1); done = false; }
+      else if (k === "=") { var r = evalE(expr); if (expr && isFinite(r)) { expr = String(Math.round(r * 1e10) / 1e10); done = true; } }
+      else if (/\d/.test(k)) { if (done) { expr = ""; done = false; } expr += k; }
+      else if (k === ".") { if (done) { expr = ""; done = false; } var cur = expr.split(/[+\-*\/%]/).pop(); if (cur.indexOf(".") < 0) expr += cur === "" ? "0." : "."; }
+      else if (k === "%") { if (/\d/.test(last)) { expr += "%"; done = false; } }
+      else if (isOp) {
+        done = false;
+        if (expr === "") { if (k === "-") expr = "-"; }
+        else if (/[+\-*\/]/.test(last)) { if (expr.length > 1 || k === "-") expr = expr.slice(0, -1) + k; }
+        else expr += k;
+      }
+      show();
+    }
+    keys.addEventListener("click", function (e) { var b = e.target.closest("[data-k]"); if (b) press(b.getAttribute("data-k")); });
+    box.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key === "Enter" || e.key === "=" ? "=" : e.key === "Backspace" ? "bk" : e.key === "Escape" || e.key === "Delete" ? "clr" : /^[0-9.+\-*\/%]$/.test(e.key) ? e.key : e.key === "x" || e.key === "X" ? "*" : null;
+      if (k) { e.preventDefault(); press(k); }
+    });
+    show();
+  })();
+
   /* ===== Customizable dashboard: drag to reorder, corner to resize ===== */
-  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cbudget", 12], ["rexp", 6], ["rinc", 6], ["debt", 6]];
-  var REP_PIDS = ["cbudget", "rexp", "rinc", "debt"];
+  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cbudget", 12], ["rexp", 6], ["rinc", 6], ["debt", 6], ["calc", 6]];
+  var REP_PIDS = ["cbudget", "rexp", "rinc", "debt", "calc"];
   function narrowGrid() { return window.matchMedia("(max-width: 899px)").matches; }
   function wgrp(pid) { return REP_PIDS.indexOf(pid) >= 0 ? "rep" : "dash"; }
   function curGrp() { return state.view === "rep" ? "rep" : "dash"; }
@@ -5811,7 +5879,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     tray.innerHTML = '<span class="tl">Hidden widgets</span>' + (hidHere.length ? hidHere.map(function (pid) { return '<button type="button" class="btn sm" data-showw="' + pid + '">+ ' + esc(WNAMES[pid]) + "</button>"; }).join("") : '<span class="hint" style="display:inline">None. Use the red Hide pill on a widget to remove it.</span>');
     $("#dEmpty").hidden = dEdit || DL_DEF.some(function (d) { return wgrp(d[0]) === curGrp() && L.hidden.indexOf(d[0]) < 0; });
   }
-  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", activity: "Recent activity", expenses: "All expenses", cbudget: "Monthly plan", rexp: "Spending by category", rinc: "Income by category", debt: "Cards & installments" };
+  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", activity: "Recent activity", expenses: "All expenses", cbudget: "Monthly plan", rexp: "Spending by category", rinc: "Income by category", debt: "Cards & installments", calc: "Calculator" };
   [].forEach.call(dGrid.querySelectorAll(".dp"), function (el) {
     var b = document.createElement("button"); b.type = "button"; b.className = "dx"; b.textContent = "✕ Hide"; b.setAttribute("aria-label", "Hide " + (WNAMES[el.getAttribute("data-pid")] || "widget")); el.appendChild(b);
   });
