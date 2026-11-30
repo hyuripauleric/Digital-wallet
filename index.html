@@ -472,8 +472,16 @@ form { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid v
 .msub.warn { color: var(--loss); }
 .plan { display: flex; flex-direction: column; gap: 12px; }
 .plan .cfhead, .plan .cfstats, .plan .msub { margin: 0; }
-.dp[data-pid="calc"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='20' x='4' y='2' rx='2'/%3E%3Cpath d='M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01'/%3E%3C/svg%3E"); }
-.calc { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 340px; margin: 0 auto; outline: none; }
+.amtwrap { position: relative; }
+.amtwrap > input { padding-right: 46px; }
+.calcbtn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.calcbtn svg { width: 18px; height: 18px; }
+.calcbtn:hover, .calcbtn[aria-expanded="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.calc.inplan { max-width: none; padding: 12px; margin: -2px 0 14px; border: 1px solid var(--hair); border-radius: 16px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.calc.inplan[hidden] { display: none; }
+.calc.inplan .ck { height: 42px; }
+.ck.use { grid-column: 1 / -1; height: 40px; font: 600 13px inherit; font-family: inherit; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.calc { flex-direction: column; gap: 12px; width: 100%; max-width: 340px; margin: 0 auto; outline: none; }
 .cdisp { text-align: right; padding: 6px 4px 2px; min-height: 66px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
 .cx { font: 12.5px var(--font-num); color: var(--muted); min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cv { font: 600 32px var(--font-num); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1542,9 +1550,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <div class="phead"><h3>Monthly plan</h3><button type="button" class="btn sm" id="bEdit" aria-expanded="false" aria-controls="bForm">Set plan</button></div>
       <div id="bMeter"></div>
       <form id="bForm" hidden novalidate>
-        <div class="field"><label for="bInc">Monthly net income</label><input type="text" id="bInc" inputmode="decimal" placeholder="Amount" autocomplete="off"></div>
-        <div class="field"><label for="bAmt">Monthly budget</label><input type="text" id="bAmt" inputmode="decimal" placeholder="Amount" autocomplete="off"></div><select id="bCur" hidden aria-hidden="true"></select>
-        <div class="field"><label for="bGoal">Monthly savings target</label><input type="text" id="bGoal" inputmode="decimal" placeholder="Amount" autocomplete="off"></div>
+        <div class="field"><label for="bInc">Monthly net income</label><div class="amtwrap"><input type="text" id="bInc" inputmode="decimal" placeholder="Amount" autocomplete="off"><button type="button" class="calcbtn" data-for="bInc" aria-label="Open calculator" aria-expanded="false" title="Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="3"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14v4M8 18h.01M12 18h.01"/></svg></button></div></div>
+        <div class="field"><label for="bAmt">Monthly budget</label><div class="amtwrap"><input type="text" id="bAmt" inputmode="decimal" placeholder="Amount" autocomplete="off"><button type="button" class="calcbtn" data-for="bAmt" aria-label="Open calculator" aria-expanded="false" title="Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="3"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14v4M8 18h.01M12 18h.01"/></svg></button></div></div><select id="bCur" hidden aria-hidden="true"></select>
+        <div class="field"><label for="bGoal">Monthly savings target</label><div class="amtwrap"><input type="text" id="bGoal" inputmode="decimal" placeholder="Amount" autocomplete="off"><button type="button" class="calcbtn" data-for="bGoal" aria-label="Open calculator" aria-expanded="false" title="Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="3"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14v4M8 18h.01M12 18h.01"/></svg></button></div></div>
+        <div class="calc inplan" id="calcBox" tabindex="0" aria-label="Calculator, keyboard enabled" hidden><div class="cdisp" aria-live="polite"><div class="cx" id="calcX"></div><div class="cv" id="calcV">0</div></div><div class="ckeys" id="calcKeys"></div></div>
         <p class="err" id="bErr" role="alert"></p>
         <div class="formbtns"><button class="btn primary" type="submit">Save plan</button><button class="btn" type="button" id="bCancel">Cancel</button></div>
       </form>
@@ -1562,10 +1571,6 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         <div id="rp_debt"></div>
       </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 
-<div class="dp" data-pid="calc"><div class="dh">⠿ Calculator</div><section class="panel" aria-label="Calculator">
-        <div class="phead"><h3>Calculator</h3></div>
-        <div class="calc" id="calcBox" tabindex="0" aria-label="Calculator, keyboard enabled"><div class="cdisp" aria-live="polite"><div class="cx" id="calcX"></div><div class="cv" id="calcV">0</div></div><div class="ckeys" id="calcKeys"></div></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
         </div>
         <p class="empty" id="dEmpty" hidden>All widgets are hidden. Choose Customize layout to add them back.</p>
       </div>
@@ -2415,7 +2420,9 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       '<button type="button" class="pill pillbtn" id="pillToday" aria-haspopup="dialog" title="Show today\'s expenses">Today\'s expense <b class="' + (ex > 0 ? "loss" : "") + '">' + D(ex) + '</b><span class="pcar" aria-hidden="true">\u203a</span></button>';
   }
   var bOpen = false;
+  var calcApi = null; /* the calculator beside the amount boxes of the Monthly plan */
   function fillBudget() {
+    if (calcApi) calcApi.close();
     var b = state.budget, f = function (n) { return n > 0 ? round2(conv(n, b.cur)) : ""; };
     $("#bInc").value = f(b.income); $("#bAmt").value = f(b.amount); $("#bGoal").value = f(b.goal);
     $("label[for=bInc]").textContent = "Monthly net income (" + state.disp + ")";
@@ -5784,11 +5791,11 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     saveBudgets(); closeBudgetForm();
   });
 
-  /* ===== Calculator widget: tap the keys or type on the keyboard ===== */
+  /* ===== Calculator for the Monthly plan amount boxes: tap the keys or type on the keyboard ===== */
   (function () {
     var box = $("#calcBox"), keys = $("#calcKeys"), X = $("#calcX"), V = $("#calcV"), expr = "", done = false;
     var KEYS = [["C", "clr", "fn"], ["\u232b", "bk", "fn"], ["%", "%", "fn"], ["\u00f7", "/", "op"], ["7"], ["8"], ["9"], ["\u00d7", "*", "op"], ["4"], ["5"], ["6"], ["\u2212", "-", "op"], ["1"], ["2"], ["3"], ["+", "+", "op"], ["0", "0", "w2"], [".", "."], ["=", "=", "eq"]];
-    keys.innerHTML = KEYS.map(function (k) { return '<button type="button" class="ck ' + (k[2] || "") + '" data-k="' + (k[1] || k[0]) + '" tabindex="-1">' + k[0] + "</button>"; }).join("");
+    keys.innerHTML = KEYS.map(function (k) { return '<button type="button" class="ck ' + (k[2] || "") + '" data-k="' + (k[1] || k[0]) + '" tabindex="-1">' + k[0] + "</button>"; }).join("") + '<button type="button" class="ck use" data-k="use" tabindex="-1">Use result</button>';
     function pretty(t) { return t.replace(/\*/g, "\u00d7").replace(/\//g, "\u00f7").replace(/-/g, "\u2212"); }
     function evalE(t) {
       var tk = t.match(/\d*\.?\d+|\d+\.|[+\-*\/%]/g) || [], i = 0;
@@ -5813,6 +5820,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       var last = expr.slice(-1), isOp = /[+\-*\/]/.test(k);
       if (k === "clr") { expr = ""; done = false; }
       else if (k === "bk") { expr = expr.slice(0, -1); done = false; }
+      else if (k === "use") { var ur = evalE(expr); if (calcApi && expr && isFinite(ur) && ur >= 0) calcApi.use(Math.round(ur * 100) / 100); return; }
       else if (k === "=") { var r = evalE(expr); if (expr && isFinite(r)) { expr = String(Math.round(r * 1e10) / 1e10); done = true; } }
       else if (/\d/.test(k)) { if (done) { expr = ""; done = false; } expr += k; }
       else if (k === ".") { if (done) { expr = ""; done = false; } var cur = expr.split(/[+\-*\/%]/).pop(); if (cur.indexOf(".") < 0) expr += cur === "" ? "0." : "."; }
@@ -5832,11 +5840,23 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (k) { e.preventDefault(); press(k); }
     });
     show();
+    var target = null;
+    function closeCalc() { box.hidden = true; target = null; [].forEach.call(document.querySelectorAll(".calcbtn"), function (b) { b.setAttribute("aria-expanded", "false"); }); }
+    function openCalc(inp, btn) {
+      target = inp; inp.closest(".field").after(box); box.hidden = false; btn.setAttribute("aria-expanded", "true");
+      var v = String(inp.value || "").replace(/,/g, "").trim(); expr = /^\d*\.?\d+$/.test(v) ? v : ""; done = !!expr; show(); box.focus();
+    }
+    calcApi = { close: closeCalc, use: function (n) { var t = target; target.value = String(n); closeCalc(); if (t) t.focus(); } };
+    $("#bForm").addEventListener("click", function (e) {
+      var b = e.target.closest(".calcbtn"); if (!b) return;
+      var inp = $("#" + b.getAttribute("data-for"));
+      if (!box.hidden && target === inp) closeCalc(); else { closeCalc(); openCalc(inp, b); }
+    });
   })();
 
   /* ===== Customizable dashboard: drag to reorder, corner to resize ===== */
-  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cbudget", 12], ["rexp", 6], ["rinc", 6], ["debt", 6], ["calc", 6]];
-  var REP_PIDS = ["cbudget", "rexp", "rinc", "debt", "calc"];
+  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cbudget", 12], ["rexp", 6], ["rinc", 6], ["debt", 6]];
+  var REP_PIDS = ["cbudget", "rexp", "rinc", "debt"];
   function narrowGrid() { return window.matchMedia("(max-width: 899px)").matches; }
   function wgrp(pid) { return REP_PIDS.indexOf(pid) >= 0 ? "rep" : "dash"; }
   function curGrp() { return state.view === "rep" ? "rep" : "dash"; }
@@ -5879,7 +5899,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     tray.innerHTML = '<span class="tl">Hidden widgets</span>' + (hidHere.length ? hidHere.map(function (pid) { return '<button type="button" class="btn sm" data-showw="' + pid + '">+ ' + esc(WNAMES[pid]) + "</button>"; }).join("") : '<span class="hint" style="display:inline">None. Use the red Hide pill on a widget to remove it.</span>');
     $("#dEmpty").hidden = dEdit || DL_DEF.some(function (d) { return wgrp(d[0]) === curGrp() && L.hidden.indexOf(d[0]) < 0; });
   }
-  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", activity: "Recent activity", expenses: "All expenses", cbudget: "Monthly plan", rexp: "Spending by category", rinc: "Income by category", debt: "Cards & installments", calc: "Calculator" };
+  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", activity: "Recent activity", expenses: "All expenses", cbudget: "Monthly plan", rexp: "Spending by category", rinc: "Income by category", debt: "Cards & installments" };
   [].forEach.call(dGrid.querySelectorAll(".dp"), function (el) {
     var b = document.createElement("button"); b.type = "button"; b.className = "dx"; b.textContent = "✕ Hide"; b.setAttribute("aria-label", "Hide " + (WNAMES[el.getAttribute("data-pid")] || "widget")); el.appendChild(b);
   });
