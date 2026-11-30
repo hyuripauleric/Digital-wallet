@@ -32,6 +32,17 @@
 #ratesView[data-sub="currency"] #mkPane, #ratesView:not([data-sub="currency"]) #curPane { display: none; }
 @media (max-width: 520px) { .mk-row { gap: 10px; } .mk-tabs button { padding: 0 13px; } }
 
+/* Rates: live feed status and price ticks */
+.mk-sr { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.mk-sr .mk-stat { margin: 0; flex: 1; min-width: 0; }
+.mk-link { display: inline-flex; align-items: center; gap: 6px; flex: none; border: 0; background: none; padding: 2px 0; color: var(--muted); font: 500 11.5px var(--font-body); letter-spacing: .02em; transition: color .4s ease; }
+.mk-link:hover { color: var(--ink); }
+.mk-link.on { color: var(--win); }
+.mk-link .rdot { width: 6px; height: 6px; }
+.mk-px.up { animation: mkup 1.4s ease-out; }
+.mk-px.dn { animation: mkdn 1.4s ease-out; }
+@keyframes mkup { from { color: var(--win); } }
+@keyframes mkdn { from { color: var(--loss); } }
 /* Rates: refresh, sort and smooth reordering */
 .mk-acts { display: flex; align-items: center; gap: 8px; }
 .mk-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 1px solid var(--glass-line); border-radius: 50%; background: transparent; color: var(--muted); transition: color .4s ease, background .5s ease, border-color .4s ease; }
@@ -1468,10 +1479,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     </div>
     <section class="panel" id="mkPane" aria-label="Market watchlist">
       <div class="mk-top"><h3 id="mkTitle">Forex</h3><div class="mk-acts"><button type="button" class="mk-ico" id="mkSort" aria-pressed="false" title="Sort" aria-label="Sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5M8 5 4.5 8.5M8 5l3.5 3.5"/><path d="M16 4v15M16 19l-3.5-3.5M16 19l3.5-3.5"/></svg></button><button type="button" class="mk-ico" id="mkRefresh" title="Refresh prices" aria-label="Refresh prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg></button><button type="button" class="chp add" id="mkAdd">+ Add pair</button></div></div>
-      <p class="mk-stat" id="mkStat" aria-live="polite"></p>
+      <div class="mk-sr"><p class="mk-stat" id="mkStat" aria-live="polite"></p><button type="button" class="mk-link" id="mkKey"></button></div>
       <div class="chips sub mk-chips" id="mkChips"></div>
       <ul class="mk-list" id="mkList"></ul>
-      <p class="mk-foot">Prices are in each pair's quote currency and don't change your monthly rates. Forex pairs refresh from the ECB's daily reference rates; metals, crypto and stocks show sample prices for now. Swipe a row left to remove it, or tap the sort icon to reorder.</p>
+      <p class="mk-foot">Prices are in each pair's quote currency and don't change your monthly rates. Crypto streams live from Binance. Forex, metals and stocks go live with a free Finnhub key (tap Connect live feed); without one, forex refreshes from the ECB's daily rates and the rest show sample prices. Swipe a row left to remove it, or tap the sort icon to reorder.</p>
     </section>
     <div id="curPane">
     <section class="panel" aria-label="Monthly closing rates">
@@ -4541,6 +4552,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     if (t.hasAttribute("data-mf")) { mkFilt = t.getAttribute("data-mf"); renderMarkets(); return; }
     if (t.id === "mkSort") { mkSorting = !mkSorting; mkMsg = ""; mkSync(); return; }
     if (t.id === "mkRefresh") { mkRefresh(); return; }
+    if (t.id === "mkKey") { mkSetKey(); return; }
     if (t.id === "mkAdd") {
       var v = (prompt(mkSub === "stocks" ? "Ticker (e.g. AAPL)" : "Pair or symbol (e.g. USDSGD)") || "").trim().toUpperCase().replace(/[^A-Z0-9.:_-]/g, "").slice(0, 16);
       if (!v) return; var a = mkSub === "stocks" ? MKX.stocks : MKX.extra; if (a.indexOf(v) < 0) a.push(v); mkSave(); renderMarkets();
@@ -4570,6 +4582,115 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     }
     ul.addEventListener("pointerup", end); ul.addEventListener("pointercancel", end);
   })();
+  /* Rates: real-time feed (Binance WebSocket for crypto, Finnhub WebSocket for forex, metals and stocks) */
+  var MKS = { key: "", ws: { b: null, f: null }, up: { b: 0, f: 0 }, t: {}, fail: { b: 0, f: 0 }, map: { b: {}, f: {} }, sig: "", pc: {}, pend: {}, paint: 0, save: 0 };
+  try { MKS.key = localStorage.getItem("wallet-mk-key") || ""; } catch (e) {}
+  var CRY = { BTC: "BTCUSDT", ETH: "ETHUSDT", SOL: "SOLUSDT", XRP: "XRPUSDT", BNB: "BNBUSDT", DOGE: "DOGEUSDT", ADA: "ADAUSDT" };
+  function mkRoute(sym, stock) {
+    if (stock) return { k: "f", id: sym };
+    var m = /^([A-Z]{3,5})USD$/.exec(sym);
+    if (m && CRY[m[1]]) return { k: "b", id: CRY[m[1]] };
+    if (/^[A-Z]{6}$/.test(sym)) return { k: "f", id: "OANDA:" + sym.slice(0, 3) + "_" + sym.slice(3) };
+    return null;
+  }
+  function mkMaps() {
+    var o = { b: {}, f: {} };
+    MK.filter(function (x) { return MKX.hide.indexOf(x.s) < 0; }).map(function (x) { return x.s; }).concat(MKX.extra).forEach(function (s0) { var r = mkRoute(s0, false); if (r) o[r.k][r.id] = s0; });
+    MKX.stocks.forEach(function (t) { var r = mkRoute(t, true); if (r) o.f[r.id] = t; });
+    return o;
+  }
+  function mkFmtPx(p, dp) { return p.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+  function mkTick(sym, px, chg, dp) {
+    if (!isFinite(px) || px <= 0) return;
+    var q = MKL.q || (MKL.q = {}), o = q[sym] || {}, n = Object.assign({}, o, { p: px, dp: dp, live: 1 });
+    if (chg != null && isFinite(chg)) n.c = chg; else if (o.src !== "ecb") n.c = o.live ? o.c : null;
+    var pv = o.p; if (pv == null) { var m0 = MK.filter(function (x) { return x.s === sym; })[0]; if (m0) pv = m0.p; }
+    q[sym] = n; MKS.pend[sym] = pv == null ? 0 : (px > pv ? 1 : px < pv ? -1 : 0);
+    if (!MKS.paint) MKS.paint = setTimeout(mkPaint, 450);
+    if (!MKS.save) MKS.save = setTimeout(function () { MKS.save = 0; try { localStorage.setItem("wallet-mk-live", JSON.stringify(MKL)); } catch (e) {} }, 6000);
+  }
+  function mkPaint() {
+    MKS.paint = 0; var pend = MKS.pend; MKS.pend = {};
+    [].forEach.call($("#mkList").querySelectorAll(".mk-item"), function (li) {
+      var sym = li.getAttribute("data-sym"); if (!(sym in pend)) return;
+      var q = (MKL.q || {})[sym]; if (!q || q.p == null) return;
+      var px = li.querySelector(".mk-px"), ch = li.querySelector(".mk-chg");
+      px.textContent = mkFmtPx(q.p, q.dp != null ? q.dp : 2);
+      if (pend[sym]) { px.classList.remove("up", "dn"); void px.offsetWidth; px.classList.add(pend[sym] > 0 ? "up" : "dn"); }
+      if (q.c == null) { ch.className = "mk-chg"; ch.style.color = "var(--muted)"; ch.textContent = "\u2013"; }
+      else { ch.style.color = ""; ch.className = "mk-chg " + (q.c < 0 ? "loss" : "win"); ch.textContent = (q.c < 0 ? "\u2212" : "+") + Math.abs(q.c).toFixed(2) + "%"; }
+    });
+  }
+  function mkLiveUI() {
+    var b = $("#mkKey"); if (!b) return;
+    var any = MKS.up.b || MKS.up.f, txt, on = !!any;
+    if (MKS.key) txt = MKS.up.f ? "Live" : (MKS.fail.f >= 3 ? "Feed key rejected" : "Connecting\u2026");
+    else txt = MKS.up.b ? "Crypto live \u00b7 Connect forex & stocks" : "Connect live feed";
+    b.className = "mk-link" + (on ? " on" : "");
+    b.innerHTML = (on ? '<i class="rdot"></i>' : "") + "<span>" + txt + "</span>";
+    b.title = MKS.key ? "Tap to change or remove your Finnhub key" : "Free key at finnhub.io";
+  }
+  function mkClose(k) { var w = MKS.ws[k]; MKS.ws[k] = null; MKS.up[k] = 0; clearTimeout(MKS.t[k]); if (w) { try { w.close(); } catch (e) {} } }
+  function mkRetry(k, fn) { clearTimeout(MKS.t[k]); MKS.t[k] = setTimeout(fn, Math.min(30000, 2500 * Math.pow(1.6, MKS.fail[k]))); }
+  function mkBin() {
+    mkClose("b"); var ids = Object.keys(MKS.map.b); if (!ids.length || document.hidden || !window.WebSocket) { mkLiveUI(); return; }
+    var ws; try { ws = new WebSocket("wss://stream.binance.com:9443/stream?streams=" + ids.map(function (i) { return i.toLowerCase() + "@miniTicker"; }).join("/")); } catch (e) { return; }
+    MKS.ws.b = ws;
+    ws.onopen = function () { if (MKS.ws.b !== ws) return; MKS.up.b = 1; MKS.fail.b = 0; mkLiveUI(); };
+    ws.onmessage = function (e) {
+      try { var d = JSON.parse(e.data).data, sym = d && MKS.map.b[d.s]; if (!sym) return; var c = +d.c, o = +d.o; mkTick(sym, c, o > 0 ? (c / o - 1) * 100 : null, c >= 100 ? 2 : c >= 1 ? 3 : 5); } catch (_) {}
+    };
+    ws.onclose = function () { if (MKS.ws.b !== ws) return; MKS.ws.b = null; MKS.up.b = 0; MKS.fail.b++; mkLiveUI(); mkRetry("b", mkBin); };
+    ws.onerror = function () { try { ws.close(); } catch (_) {} };
+  }
+  function mkFin() {
+    mkClose("f"); var ids = Object.keys(MKS.map.f); if (!MKS.key || !ids.length || document.hidden || !window.WebSocket) { mkLiveUI(); return; }
+    if (MKS.fail.f >= 3) { mkLiveUI(); return; }
+    var ws; try { ws = new WebSocket("wss://ws.finnhub.io?token=" + encodeURIComponent(MKS.key)); } catch (e) { return; }
+    MKS.ws.f = ws;
+    ws.onopen = function () { if (MKS.ws.f !== ws) return; MKS.up.f = 1; MKS.fail.f = 0; mkLiveUI(); ids.forEach(function (id) { ws.send(JSON.stringify({ type: "subscribe", symbol: id })); }); };
+    ws.onmessage = function (e) {
+      try {
+        var m = JSON.parse(e.data); if (m.type !== "trade" || !m.data) return; var last = {};
+        m.data.forEach(function (t) { last[t.s] = t.p; });
+        Object.keys(last).forEach(function (id) {
+          var sym = MKS.map.f[id]; if (!sym) return; var px = +last[id], stock = MKX.stocks.indexOf(sym) >= 0, pc = MKS.pc[sym];
+          mkTick(sym, px, stock && pc ? (px / pc - 1) * 100 : null, stock || /^OANDA:XA[UG]_/.test(id) ? 2 : px >= 100 ? 3 : px >= 10 ? 4 : 5);
+        });
+      } catch (_) {}
+    };
+    ws.onclose = function () { if (MKS.ws.f !== ws) return; var was = MKS.up.f; MKS.ws.f = null; MKS.up.f = 0; if (!was) MKS.fail.f++; mkLiveUI(); mkRetry("f", mkFin); };
+    ws.onerror = function () { try { ws.close(); } catch (_) {} };
+  }
+  function mkLiveSync() {
+    if (mkSub === "currency") return;
+    var m = mkMaps(), sig = JSON.stringify(m) + "|" + MKS.key + "|" + document.hidden;
+    if (sig === MKS.sig) return; MKS.sig = sig; MKS.map = m; MKS.fail = { b: 0, f: 0 };
+    mkBin(); mkFin();
+  }
+  function mkSeedCrypto() {
+    var ids = Object.keys(MKS.map.b); if (!ids.length) return Promise.resolve(0);
+    return fetch("https://api.binance.com/api/v3/ticker/24hr?symbols=" + encodeURIComponent(JSON.stringify(ids))).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (a) {
+      a.forEach(function (d) { var sym = MKS.map.b[d.symbol], c = +d.lastPrice; if (sym) mkTick(sym, c, +d.priceChangePercent, c >= 100 ? 2 : c >= 1 ? 3 : 5); }); return a.length;
+    }).catch(function () { return 0; });
+  }
+  function mkSeedStocks() {
+    if (!MKS.key) return Promise.resolve(0);
+    return Promise.all(MKX.stocks.map(function (t) {
+      return fetch("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(t) + "&token=" + encodeURIComponent(MKS.key)).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.c) return 0; MKS.pc[t] = j.pc; mkTick(t, j.c, j.pc ? (j.c / j.pc - 1) * 100 : j.dp, 2); return 1;
+      }).catch(function () { return 0; });
+    })).then(function (a) { return a.reduce(function (x, y) { return x + y; }, 0); });
+  }
+  function mkSetKey() {
+    var v = prompt("Finnhub API key for live forex, metals and stocks (free at finnhub.io).\nLeave empty to remove it.", MKS.key);
+    if (v === null) return; v = v.trim().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80); MKS.key = v;
+    try { if (v) localStorage.setItem("wallet-mk-key", v); else localStorage.removeItem("wallet-mk-key"); } catch (e) {}
+    MKS.sig = ""; mkLiveUI(); mkLiveSync();
+    if (v) mkSeedStocks().then(function () { if (mkSub === "stocks") { renderMarkets(); } });
+    mkNote(v ? "Key saved. Connecting to the live feed." : "Key removed.");
+  }
+  document.addEventListener("visibilitychange", function () { MKS.sig = ""; if (mkSub !== "currency") { mkLiveSync(); mkSeedCrypto(); mkSeedStocks(); } });
   /* Rates: status line, refresh and drag-to-reorder */
   function mkStat(t) {
     var e = $("#mkStat"); if (!e || e.getAttribute("data-t") === t) return;
@@ -4580,6 +4701,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#mkList").classList.toggle("sorting", mkSorting);
     $("#mkSort").setAttribute("aria-pressed", mkSorting ? "true" : "false");
     var live = mkSub === "forex" && MKL.t ? "Forex updated " + new Date(MKL.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " \u00b7 ECB daily rates" : "";
+    mkLiveUI(); mkLiveSync();
     mkStat(mkMsg || (mkSorting ? "Drag the handle to reorder. Your top row is your first " + (mkSub === "stocks" ? "ticker." : "pair.") : live));
   }
   function mkNote(t) { mkMsg = t; mkSync(); clearTimeout(mkNote._h); mkNote._h = setTimeout(function () { mkMsg = ""; mkSync(); }, 6000); }
@@ -4591,7 +4713,11 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (ok) { var ul = $("#mkList"); renderMarkets(); ul.classList.add("flash"); setTimeout(function () { ul.classList.remove("flash"); }, 1300); }
       mkNote(msg);
     }
-    if (mkSub === "stocks") { setTimeout(function () { fin("No stock price feed is connected yet, so prices are unchanged.", false); }, 900); return; }
+    if (mkSub === "stocks") {
+      if (!MKS.key) { setTimeout(function () { fin("Add a free Finnhub key (Connect live feed) to price stocks.", false); }, 700); return; }
+      mkSeedStocks().then(function (n) { fin(n ? n + (n === 1 ? " ticker" : " tickers") + " refreshed." : "No stock prices came back. Check the key and the ticker symbols.", n > 0); }); return;
+    }
+    mkSeedCrypto();
     function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }); }
     function load(host) {
       return get(host + "/latest?base=USD").then(function (n) {
@@ -4607,7 +4733,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         var a = sym.slice(0, 3), c = sym.slice(3); if (!R[a] || !R[c]) return;
         var px = R[c] / R[a], ch = null;
         if (P && P[a] && P[c]) ch = (px / (P[c] / P[a]) - 1) * 100;
-        q[sym] = { p: px, c: ch, dp: px >= 100 ? 3 : px >= 10 ? 4 : 5 }; cnt++;
+        q[sym] = { p: px, c: ch, src: "ecb", dp: px >= 100 ? 3 : px >= 10 ? 4 : 5 }; if (keep[sym] && keep[sym].live) { q[sym].p = keep[sym].p; q[sym].dp = keep[sym].dp; q[sym].live = 1; } cnt++;
       });
       if (!cnt) { fin("No pairs here could be priced from the rate service.", false); return; }
       MKL = { t: Date.now(), d: o.n.date, q: Object.assign({}, keep, q) };
