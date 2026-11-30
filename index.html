@@ -5,14 +5,18 @@
 .mk-tabs button { flex: 1 0 auto; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px; transition: background .2s, color .2s; }
 .mk-tabs button:hover { color: var(--ink); }
 .mk-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.mk-top .chp { min-height: 32px; padding: 0 13px; font-size: 13px; }
 .mk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mk-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: #b8860b; background: color-mix(in srgb, #d4a017 16%, transparent); border: 1px solid color-mix(in srgb, #d4a017 40%, transparent); }
 :root[data-theme="dark"] .mk-badge { color: #f0c24a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk-badge { color: #f0c24a; } }
 .mk-chips { margin: 12px 0 4px; }
 .mk-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.mk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 13px 2px; border-top: 1px solid var(--hair); }
-.mk-row:first-child { border-top: 0; }
+.mk-item { position: relative; overflow: hidden; border-top: 1px solid var(--hair); max-height: 90px; transition: max-height .22s ease, opacity .2s; }
+.mk-item:first-child { border-top: 0; }
+.mk-item.gone { max-height: 0; opacity: 0; border-color: transparent; }
+.mk-del { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 18px; font-size: 12.5px; font-weight: 600; color: #fff; background: var(--loss); }
+.mk-row { position: relative; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform .22s ease; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 13px 2px; }
 .mk-sym { font-weight: 700; letter-spacing: .01em; }
 .mk-desc { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
 .mk-px { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
@@ -1397,10 +1401,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <button type="button" role="tab" data-mk="stocks" aria-selected="false">Stocks</button>
     </div>
     <section class="panel" id="mkPane" aria-label="Market watchlist">
-      <div class="mk-top"><h3 id="mkTitle">Forex</h3><span class="mk-badge" id="mkBadge">Sample prices</span></div>
+      <div class="mk-top"><h3 id="mkTitle">Forex</h3><button type="button" class="chp add" id="mkAdd">+ Add pair</button></div>
       <div class="chips sub mk-chips" id="mkChips"></div>
       <ul class="mk-list" id="mkList"></ul>
-      <p class="mk-foot">Live quotes by TradingView. Prices are in each pair's quote currency and don't change your monthly rates.</p>
+      <p class="mk-foot">Live quotes by TradingView. Prices are in each pair's quote currency and don't change your monthly rates. Sample prices are shown for now. Swipe a row left to remove it.</p>
     </section>
     <div id="curPane">
     <section class="panel" aria-label="Monthly closing rates">
@@ -4422,12 +4426,12 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     { s: "USDJPY", d: "US Dollar / Japanese Yen", p: 159.3, dp: 3, c: -0.15, g: "forex", m: 1 },
     { s: "USDPHP", d: "US Dollar / Philippine Peso", p: 63.68, dp: 3, c: 0.05, g: "forex" }
   ];
-  var mkSub = "currency", mkFilt = "all", MKX = { stocks: [], extra: [] };
-  try { var _mx = JSON.parse(localStorage.getItem("wallet-mk-extra") || "null"); if (_mx && _mx.stocks) MKX = _mx; } catch (e) {}
+  var mkSub = "currency", mkFilt = "all", MKX = { stocks: [], extra: [], hide: [] };
+  try { var _mx = JSON.parse(localStorage.getItem("wallet-mk-extra") || "null"); if (_mx && _mx.stocks) { MKX = _mx; MKX.hide = MKX.hide || []; } } catch (e) {}
   function mkSave() { try { localStorage.setItem("wallet-mk-extra", JSON.stringify(MKX)); } catch (e) {} }
   function mkItems() {
     if (mkSub === "stocks") return MKX.stocks.map(function (t) { return { s: t, d: "Added ticker", custom: "stocks" }; });
-    var all = MK.concat(MKX.extra.map(function (t) { return { s: t, d: "Added pair", custom: "extra" }; }));
+    var all = MK.filter(function (x) { return MKX.hide.indexOf(x.s) < 0; }).concat(MKX.extra.map(function (t) { return { s: t, d: "Added pair", custom: "extra" }; }));
     return all.filter(function (x) {
       if (mkFilt === "all") return true;
       if (mkFilt === "majors") return x.m;
@@ -4441,14 +4445,15 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var names = { forex: "Forex", stocks: "Stocks" };
     $("#mkTitle").textContent = names[mkSub];
     var chips = mkSub === "stocks" ? [] : [["all", "All"], ["majors", "Majors"], ["metals", "Metals"], ["crypto", "Crypto"]];
-    $("#mkChips").innerHTML = chips.map(function (c) { return '<button type="button" class="chp" data-mf="' + c[0] + '" aria-pressed="' + (mkFilt === c[0]) + '">' + c[1] + "</button>"; }).join("") + '<button type="button" class="chp add" id="mkAdd">+ Add ' + (mkSub === "stocks" ? "ticker" : "pair") + "</button>";
+    $("#mkChips").hidden = !chips.length;
+    $("#mkChips").innerHTML = chips.map(function (c) { return '<button type="button" class="chp" data-mf="' + c[0] + '" aria-pressed="' + (mkFilt === c[0]) + '">' + c[1] + "</button>"; }).join("");
     var it = mkItems();
-    $("#mkBadge").hidden = mkSub === "stocks" && !it.length;
+    $("#mkAdd").textContent = "+ Add " + (mkSub === "stocks" ? "ticker" : "pair");
     $("#mkList").innerHTML = it.length ? it.map(function (x) {
       var px = x.p == null ? "–" : x.p.toLocaleString("en-US", { minimumFractionDigits: x.dp, maximumFractionDigits: x.dp });
       var ch = x.c == null ? '<span class="mk-chg" style="color:var(--muted)">–</span>' : '<span class="mk-chg ' + (x.c < 0 ? "loss" : "win") + '">' + (x.c < 0 ? "\u2212" : "+") + Math.abs(x.c).toFixed(2) + "%</span>";
-      return '<li class="mk-row"><div><div class="mk-sym">' + esc(x.s) + '</div><div class="mk-desc">' + esc(x.d) + '</div></div><span class="mk-px">' + px + "</span>" + ch + (x.custom ? "" : "") + "</li>";
-    }).join("") : '<li class="mk-empty">Nothing here yet. Use + Add ticker to start a watchlist.</li>';
+      return '<li class="mk-item" data-sym="' + esc(x.s) + '"><div class="mk-del">Remove</div><div class="mk-row"><div><div class="mk-sym">' + esc(x.s) + '</div><div class="mk-desc">' + esc(x.d) + '</div></div><span class="mk-px">' + px + "</span>" + ch + "</div></li>";
+    }).join("") : '<li class="mk-empty">Nothing here yet. Use + Add to start a watchlist.</li>';
   }
   $("#ratesView").addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("button") : null; if (!t) return;
@@ -4459,6 +4464,30 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (!v) return; var a = mkSub === "stocks" ? MKX.stocks : MKX.extra; if (a.indexOf(v) < 0) a.push(v); mkSave(); renderMarkets();
     }
   });
+  (function () {
+    var ul = $("#mkList"), row = null, x0 = 0, y0 = 0, dx = 0, on = false, lock = 0;
+    ul.addEventListener("pointerdown", function (e) { var r = e.target.closest(".mk-row"); if (!r) return; row = r; x0 = e.clientX; y0 = e.clientY; dx = 0; lock = 0; on = true; r.style.transition = "none"; });
+    ul.addEventListener("pointermove", function (e) {
+      if (!on) return; var mx = e.clientX - x0, my = e.clientY - y0;
+      if (!lock) { if (Math.abs(mx) < 6 && Math.abs(my) < 6) return; lock = Math.abs(mx) > Math.abs(my) ? 1 : 2; if (lock === 1) try { ul.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (lock !== 1) return; dx = Math.min(0, mx); row.style.transform = "translateX(" + dx + "px)";
+    });
+    function end() {
+      if (!on) return; on = false; var r = row, w = r.offsetWidth; r.style.transition = "";
+      if (lock === 1 && dx < -Math.min(110, w * 0.35)) {
+        var li = r.parentNode, sym = li.getAttribute("data-sym");
+        r.style.transform = "translateX(-110%)"; li.style.maxHeight = li.offsetHeight + "px";
+        setTimeout(function () { li.classList.add("gone"); }, 160);
+        setTimeout(function () {
+          if (mkSub === "stocks") MKX.stocks = MKX.stocks.filter(function (t) { return t !== sym; });
+          else if (MKX.extra.indexOf(sym) >= 0) MKX.extra = MKX.extra.filter(function (t) { return t !== sym; });
+          else if (MKX.hide.indexOf(sym) < 0) MKX.hide.push(sym);
+          mkSave(); renderMarkets();
+        }, 380);
+      } else r.style.transform = "";
+    }
+    ul.addEventListener("pointerup", end); ul.addEventListener("pointercancel", end);
+  })();
   renderMarkets();
   $("#rBase").addEventListener("change", function () { rBase = this.value; renderRates(); });
   $("#rYear").addEventListener("change", function () { rYear = +this.value; renderRates(); });
