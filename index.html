@@ -4651,7 +4651,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   function fmtMonth(k) { var p = k.split("-"); return MONTHS[+p[1] - 1] + " " + p[0]; }
   function srcLabel(s, d) { return s === "Live" ? "Live · " + new Date(d).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : s === "ECB" ? "ECB · " + fmtDate(d) : s === "Manual" ? "Manual" + (d ? " · " + fmtDate(d) : "") : s === "Pending" ? "Provisional · official close pending" : s ? "Default rates" : "Saved rates"; }
   function renderRates() {
-    var keys = monthKeys(), yr = {}; keys.forEach(function (k) { yr[k.slice(0, 4)] = 1; });
+    var cmk = todayStr.slice(0, 7), keys = monthKeys().filter(function (k) { return k <= cmk || state.locks[k]; }), yr = {}; keys.forEach(function (k) { yr[k.slice(0, 4)] = 1; });
     var ys = Object.keys(yr).sort().reverse(); if (ys.indexOf(String(rYear)) < 0) rYear = +ys[0];
     $("#rBase").innerHTML = CODES.map(function (k) { return '<option value="' + k + '">' + esc(CUR[k].sym + " " + CUR[k].name) + "</option>"; }).join(""); $("#rBase").value = rBase;
     $("#rYear").innerHTML = ys.map(function (y) { return "<option>" + y + "</option>"; }).join(""); $("#rYear").value = String(rYear);
