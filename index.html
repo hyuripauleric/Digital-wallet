@@ -637,6 +637,11 @@ html, body { max-width: 100%; overflow-x: clip; }
 .cgrid.edit .rz { display: block; position: absolute; right: -6px; bottom: -6px; z-index: 6; width: 26px; height: 26px; border-radius: 9px; background: var(--glass-strong); border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: nwse-resize; touch-action: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
 .cgrid.edit .rz::after { content: ""; position: absolute; inset: 6px; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11 4 4 11M11 8 8 11' stroke='black' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M11 4 4 11M11 8 8 11' stroke='black' stroke-width='1.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat; }
 .dp.dragging { opacity: 0.5; pointer-events: none; }
+/* Customize layout: the lifted panel floats above the grid while the others glide aside */
+.cgrid.edit .dp { transition: scale .4s cubic-bezier(.22,.61,.36,1), box-shadow .5s ease; will-change: auto; }
+.cgrid.edit .dp.lift { scale: 1.012; cursor: grabbing; box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.5); }
+.cgrid.edit .dp.lift .dh { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .cgrid.edit .dp { transition-duration: .01s; } }
 @media (max-width: 899px) {
   .dp { grid-column: 1 / -1; }
   .cgrid.edit .rz { right: auto; left: 50%; bottom: -18px; width: 76px; height: 36px; transform: translateX(-50%); background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1294,6 +1299,17 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 :root[data-theme="light"] .navrow .tabs, :root[data-theme="light"] .navrow .tabs.mini { background-color: rgba(255, 255, 255, 0.78); border-color: rgba(15, 18, 17, 0.08); box-shadow: 0 1px 2px rgba(15, 18, 17, 0.05), 0 16px 32px -14px rgba(15, 18, 17, 0.28); }
 :root[data-theme="light"] .navrow .tabs button, :root[data-theme="light"] .navrow .tabs.mini button { background: transparent; color: var(--muted); }
 :root[data-theme="light"] .navrow .tabs button[aria-pressed="true"], :root[data-theme="light"] .navrow .tabs.mini button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+/* Currency / Forex / Stocks switcher: same matte glass, grain and pill buttons as the floating tab bar */
+.mk-tabs { gap: 4px; padding: 6px; border-radius: 28px; border: 1px solid var(--matte-line); background-color: var(--matte); background-image: var(--grain); background-size: 160px 160px; background-repeat: repeat; -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15); box-shadow: inset 0 1px 0 var(--matte-edge), 0 14px 32px -12px rgba(0, 0, 0, 0.6); }
+.mk-tabs button { min-height: 42px; padding: 0 16px; border-radius: 22px; background: transparent; color: rgba(255, 255, 255, 0.78); font-size: 13.5px; font-weight: 600; letter-spacing: 0.01em; -webkit-tap-highlight-color: transparent; transition: background-color .6s ease, color .6s ease, transform .15s; }
+.mk-tabs button:hover { color: #fff; }
+.mk-tabs button:active { transform: scale(0.94); }
+.mk-tabs button[aria-selected="true"] { background: rgba(255, 255, 255, 0.14); color: #fff; }
+:root[data-theme="light"] .mk-tabs { background-color: rgba(255, 255, 255, 0.78); border-color: rgba(15, 18, 17, 0.08); box-shadow: 0 1px 2px rgba(15, 18, 17, 0.05), 0 16px 32px -14px rgba(15, 18, 17, 0.28); }
+:root[data-theme="light"] .mk-tabs button { background: transparent; color: var(--muted); }
+:root[data-theme="light"] .mk-tabs button:hover { color: var(--ink); }
+:root[data-theme="light"] .mk-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+@media (prefers-reduced-transparency: reduce) { .mk-tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--surface); background-image: none; } }
 /* ===== Theme switch: recessed track, glass square knob, pixel-dot icon, soft underglow ===== */
 #themeSw, header.top #themeSw { width: 62px; height: 36px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.06); background: #0b0b0e; background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.05); }
 #themeSw .knob { top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 10px; color: #f3f1e6; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)), #1b1b22; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 5px 7px -3px rgba(255, 176, 70, 0.75), 0 6px 12px -6px rgba(0, 0, 0, 0.8); }
@@ -5529,11 +5545,42 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var h = e.target.closest(".dh"), z = e.target.closest(".rz"), el = e.target.closest(".dp"); if (!dEdit || !el || (!h && !z)) return;
     e.preventDefault(); dlBusy = true; try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
     var sx = e.clientX, sy = e.clientY, sw = el.offsetWidth, sh = el.offsetHeight, col = (dGrid.clientWidth + 18) / 12, span = null, nh = null, nr = narrowGrid();
-    if (h) el.classList.add("dragging");
+    /* reorder: the panel follows the pointer, the others glide into their new places (same easing as the Forex list), and a swap needs the pointer well inside the other panel and a short pause after the last swap, so nothing flickers back and forth */
+    var EASE = "cubic-bezier(.22,.61,.36,1)", DUR = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 650;
+    var gx = 0, gy = 0, lastSwap = 0, lsx = sx, lsy = sy, glide = new Map(), gpos = dGrid.style.position;
+    function others() { return [].filter.call(dGrid.children, function (c) { return c !== el && c.classList.contains("dp") && !c.hidden && c.offsetWidth; }); }
+    function place(ev) {
+      var g = dGrid.getBoundingClientRect(); el.style.translate = "none";
+      el.style.translate = (ev.clientX - g.left - gx - el.offsetLeft) + "px " + (ev.clientY - g.top - gy - el.offsetTop) + "px";
+    }
+    function flip(mut) {
+      var its = others(), f = its.map(function (n) { return n.getBoundingClientRect(); });
+      its.forEach(function (n) { var a = glide.get(n); if (a) { a.cancel(); glide.delete(n); } });
+      mut();
+      its.forEach(function (n, i) {
+        var r = n.getBoundingClientRect(), dx = f[i].left - r.left, dy = f[i].top - r.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        try { var a = n.animate([{ translate: dx + "px " + dy + "px" }, { translate: "0 0" }], { duration: DUR, easing: EASE }); glide.set(n, a); a.onfinish = a.oncancel = function () { if (glide.get(n) === a) glide.delete(n); }; } catch (x) {}
+      });
+    }
+    function under(ev) {
+      var g = dGrid.getBoundingClientRect(), px = ev.clientX - g.left, py = ev.clientY - g.top, its = others();
+      for (var i = 0; i < its.length; i++) {
+        var o = its[i], fx = (px - o.offsetLeft) / o.offsetWidth, fy = (py - o.offsetTop) / o.offsetHeight;
+        if (fx > 0.2 && fx < 0.8 && fy > 0.2 && fy < 0.8) return o;
+      }
+      return null;
+    }
+    if (h) {
+      if (getComputedStyle(dGrid).position === "static") dGrid.style.position = "relative";
+      var g0 = dGrid.getBoundingClientRect(); gx = sx - g0.left - el.offsetLeft; gy = sy - g0.top - el.offsetTop;
+      el.classList.add("lift"); el.style.zIndex = "9";
+    }
     function mv(ev) {
       if (h) {
-        var t = document.elementFromPoint(ev.clientX, ev.clientY), o = t && t.closest ? t.closest(".dp") : null;
-        if (o && o !== el && o.parentNode === dGrid) { if (el.compareDocumentPosition(o) & 4) o.after(el); else o.before(el); }
+        var o = performance.now() - lastSwap > 450 && Math.abs(ev.clientX - lsx) + Math.abs(ev.clientY - lsy) > 6 ? under(ev) : null;
+        if (o) { flip(function () { if (el.compareDocumentPosition(o) & 4) o.after(el); else o.before(el); }); lastSwap = performance.now(); lsx = ev.clientX; lsy = ev.clientY; }
+        place(ev);
       } else {
         nh = Math.max(110, Math.round(sh + ev.clientY - sy));
         if (!nr) { span = Math.max(3, Math.min(12, Math.round((sw + ev.clientX - sx + 18) / col))); el.style.setProperty("--w", span); }
@@ -5542,7 +5589,13 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     }
     function up() {
       window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
-      el.classList.remove("dragging"); dlBusy = false;
+      if (h) {
+        var cur = el.style.translate || "0 0";
+        el.style.translate = ""; el.classList.remove("lift"); dGrid.style.position = gpos;
+        try { el.animate([{ translate: cur }, { translate: "0 0" }], { duration: DUR, easing: EASE }); } catch (x) {}
+        setTimeout(function () { el.style.zIndex = ""; }, DUR + 60);
+      }
+      dlBusy = false;
       var L = dlGet(), pid = el.getAttribute("data-pid"); L.order = [].map.call(dGrid.children, function (c) { return c.getAttribute("data-pid"); });
       if (z && nr && nh) L.hm[pid] = nh;
       else if (z && span) L.size[pid] = { w: span, h: nh };
