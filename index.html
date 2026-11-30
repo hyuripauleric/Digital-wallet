@@ -470,6 +470,12 @@ form { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid v
 .bar.over span { background: var(--loss); }
 .msub { font-size: 12.5px; color: var(--muted); }
 .msub.warn { color: var(--loss); }
+.plan { display: flex; flex-direction: column; gap: 12px; }
+.plan .cfhead, .plan .cfstats, .plan .msub { margin: 0; }
+.pbadge { padding: 9px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--hair); }
+.pbadge.ok { color: var(--win); background: color-mix(in srgb, var(--win) 12%, transparent); }
+.pbadge.warn { color: #d99a1e; background: rgba(217, 154, 30, 0.13); }
+.pbadge.bad { color: var(--loss); background: color-mix(in srgb, var(--loss) 12%, transparent); }
 
 .wgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .wcard { text-align: left; border-radius: 16px; border: 1px solid var(--glass-line); padding: 14px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), transparent), var(--glass-strong); box-shadow: inset 0 1px 0 var(--edge); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1491,14 +1497,6 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
           <div class="phead"><h3>Other accounts</h3><span class="asort"><label for="oSort">Sort</label><select id="oSort"><option value="custom">My order (drag)</option><option value="name">Name A–Z</option><option value="bal-desc">Balance: high to low</option><option value="bal-asc">Balance: low to high</option></select></span><span class="hint" id="oCount"></span></div>
           <div id="dOther"></div>
         </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="cashflow"><div class="dh">⠿ Cash flow</div><section class="panel" aria-label="Cash flow">
-          <div class="phead"><h3>Cash flow</h3></div>
-          <div id="dCash"></div>
-        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="daily"><div class="dh">⠿ Daily expenses</div><section class="panel" aria-label="Daily expenses">
-          <h3 style="margin-bottom:10px">Daily expenses</h3>
-          <div id="dDaily"></div>
-        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 <div class="dp" data-pid="activity"><div class="dh">⠿ Recent activity</div><section class="panel" aria-label="Recent activity">
             <div class="phead"><h3>Recent activity</h3><div class="hright"><span class="hint" id="dActHint"></span></div></div>
             <div class="actbar top">
@@ -1526,41 +1524,15 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
           <div class="pers" id="dPer" role="group" aria-label="Period"></div>
           <div id="dDonut"></div>
         </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="budgets"><div class="dh">⠿ Budgets</div><section class="panel" aria-label="Budgets">
-          <div class="phead"><h3>Budgets</h3><button type="button" class="btn sm" id="uAddBtn" aria-expanded="false" aria-controls="uForm">+ Budget</button></div>
-          <div id="dBudgets"></div>
-          <form id="uForm" hidden novalidate>
-            <div class="field"><label for="uName">Name</label><input type="text" id="uName" maxlength="30" placeholder="Groceries" autocomplete="off"></div>
-            <div class="row2">
-              <div class="field"><label for="uAmt" id="uAmtL">Monthly amount</label><input type="text" id="uAmt" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
-              <div class="field"><label for="uCats">Tracks categories (optional)</label><input type="text" id="uCats" maxlength="80" placeholder="Same as name" autocomplete="off"></div>
-            </div>
-            <p class="err" id="uErr" role="alert"></p>
-            <div class="formbtns"><button class="btn primary" type="submit" id="uSave">Add budget</button><button class="btn" type="button" id="uCancel">Cancel</button><button class="btn" type="button" id="uDelete" hidden>Delete budget</button></div>
-          </form>
-        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="savings"><div class="dh">⠿ My savings</div><section class="panel" aria-label="My savings">
-          <div class="phead"><h3>My savings</h3><button type="button" class="btn sm" id="gAddBtn" aria-expanded="false" aria-controls="gForm">+ Goal</button></div>
-          <div id="dGoals"></div>
-          <form id="gForm" hidden novalidate>
-            <div class="field"><label for="gName">Goal name</label><input type="text" id="gName" maxlength="30" placeholder="New laptop" autocomplete="off"></div>
-            <div class="row2">
-              <div class="field"><label for="gTarget">Target</label><input type="text" id="gTarget" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
-              <div class="field"><label for="gSaved">Saved so far</label><input type="text" id="gSaved" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
-            </div>
-            <div class="field"><label for="gCur">Currency</label><select id="gCur"></select></div>
-            <p class="err" id="gErr" role="alert"></p>
-            <div class="formbtns"><button class="btn primary" type="submit" id="gSave">Add goal</button><button class="btn" type="button" id="gCancel">Cancel</button><button class="btn" type="button" id="gDelete" hidden>Delete goal</button></div>
-          </form>
-        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="cbudget"><div class="dh">⠿ Monthly budget</div><section class="panel" id="budgetPanel" aria-label="Monthly budget">
-      <div class="phead"><h3>Monthly spending budget</h3><button type="button" class="btn sm" id="bEdit" aria-expanded="false" aria-controls="bForm">Set budget</button></div>
+<div class="dp" data-pid="cbudget"><div class="dh">⠿ Monthly plan</div><section class="panel" id="budgetPanel" aria-label="Monthly plan">
+      <div class="phead"><h3>Monthly plan</h3><button type="button" class="btn sm" id="bEdit" aria-expanded="false" aria-controls="bForm">Set plan</button></div>
       <div id="bMeter"></div>
       <form id="bForm" hidden novalidate>
-        <div class="field"><label for="bAmt">Budget per month</label><input type="text" id="bAmt" inputmode="decimal" placeholder="e.g. 30000 (blank = none)" autocomplete="off"></div><select id="bCur" hidden aria-hidden="true"></select>
-        <div class="field"><label for="bGoal">Monthly savings goal (optional)</label><input type="text" id="bGoal" inputmode="decimal" placeholder="e.g. 5000000 (blank = none)" autocomplete="off"></div>
+        <div class="field"><label for="bInc">Monthly net income</label><input type="text" id="bInc" inputmode="decimal" placeholder="Take-home pay per month (blank = none)" autocomplete="off"></div>
+        <div class="field"><label for="bAmt">Monthly budget</label><input type="text" id="bAmt" inputmode="decimal" placeholder="Most you plan to spend (blank = none)" autocomplete="off"></div><select id="bCur" hidden aria-hidden="true"></select>
+        <div class="field"><label for="bGoal">Monthly savings target</label><input type="text" id="bGoal" inputmode="decimal" placeholder="Amount you want to save (blank = none)" autocomplete="off"></div>
         <p class="err" id="bErr" role="alert"></p>
-        <div class="formbtns"><button class="btn primary" type="submit">Save budget</button><button class="btn" type="button" id="bCancel">Cancel</button></div>
+        <div class="formbtns"><button class="btn primary" type="submit">Save plan</button><button class="btn" type="button" id="bCancel">Cancel</button></div>
       </form>
     </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 <div class="dp" data-pid="rexp"><div class="dh">⠿ Spending by category</div><section class="panel" aria-label="Spending by category">
@@ -1571,34 +1543,11 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         <div class="phead"><h3>Income by category</h3></div>
         <div id="rInc"></div>
       </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="mom"><div class="dh">⠿ This period vs last</div><section class="panel" aria-label="This period vs last">
-        <div class="phead"><h3>This period vs last</h3></div>
-        <div id="rp_mom"></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="pace"><div class="dh">⠿ Pace &amp; safe to spend</div><section class="panel" aria-label="Pace and safe to spend">
-        <div class="phead"><h3>Pace &amp; safe to spend</h3></div>
-        <div id="rp_pace"></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="upc"><div class="dh">⠿ Upcoming commitments</div><section class="panel" aria-label="Upcoming commitments">
-        <div class="phead"><h3>Upcoming commitments</h3></div>
-        <div id="rp_upc"></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="trend"><div class="dh">⠿ Savings &amp; net worth</div><section class="panel" aria-label="Savings rate and net worth trend">
-        <div class="phead"><h3>Savings &amp; net worth</h3></div>
-        <div id="rp_trend"></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="payee"><div class="dh">⠿ Payees &amp; labels</div><section class="panel" aria-label="Top payees and labels">
-        <div class="phead"><h3>Payees &amp; labels</h3></div>
-        <div id="rp_payee"></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 <div class="dp" data-pid="debt"><div class="dh">⠿ Cards &amp; installments</div><section class="panel" aria-label="Cards and installments">
         <div class="phead"><h3>Cards &amp; installments</h3></div>
         <div id="rp_debt"></div>
       </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
-<div class="dp" data-pid="fx"><div class="dh">⠿ Exchange-rate effect</div><section class="panel" aria-label="Exchange-rate effect on net worth">
-        <div class="phead"><h3>Exchange-rate effect</h3></div>
-        <div id="rp_fx"></div>
-      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+
         </div>
         <p class="empty" id="dEmpty" hidden>All widgets are hidden. Choose Customize layout to add them back.</p>
       </div>
@@ -1645,6 +1594,65 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 
   <!-- retired widgets: removed from the layout, tray and tabs; their markup stays here, inactive, so the rest of the app keeps working -->
   <div id="legacy" hidden aria-hidden="true">
+<div class="dp" data-pid="cashflow"><div class="dh">⠿ Cash flow</div><section class="panel" aria-label="Cash flow">
+          <div class="phead"><h3>Cash flow</h3></div>
+          <div id="dCash"></div>
+        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="daily"><div class="dh">⠿ Daily expenses</div><section class="panel" aria-label="Daily expenses">
+          <h3 style="margin-bottom:10px">Daily expenses</h3>
+          <div id="dDaily"></div>
+        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="budgets"><div class="dh">⠿ Budgets</div><section class="panel" aria-label="Budgets">
+          <div class="phead"><h3>Budgets</h3><button type="button" class="btn sm" id="uAddBtn" aria-expanded="false" aria-controls="uForm">+ Budget</button></div>
+          <div id="dBudgets"></div>
+          <form id="uForm" hidden novalidate>
+            <div class="field"><label for="uName">Name</label><input type="text" id="uName" maxlength="30" placeholder="Groceries" autocomplete="off"></div>
+            <div class="row2">
+              <div class="field"><label for="uAmt" id="uAmtL">Monthly amount</label><input type="text" id="uAmt" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+              <div class="field"><label for="uCats">Tracks categories (optional)</label><input type="text" id="uCats" maxlength="80" placeholder="Same as name" autocomplete="off"></div>
+            </div>
+            <p class="err" id="uErr" role="alert"></p>
+            <div class="formbtns"><button class="btn primary" type="submit" id="uSave">Add budget</button><button class="btn" type="button" id="uCancel">Cancel</button><button class="btn" type="button" id="uDelete" hidden>Delete budget</button></div>
+          </form>
+        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="savings"><div class="dh">⠿ My savings</div><section class="panel" aria-label="My savings">
+          <div class="phead"><h3>My savings</h3><button type="button" class="btn sm" id="gAddBtn" aria-expanded="false" aria-controls="gForm">+ Goal</button></div>
+          <div id="dGoals"></div>
+          <form id="gForm" hidden novalidate>
+            <div class="field"><label for="gName">Goal name</label><input type="text" id="gName" maxlength="30" placeholder="New laptop" autocomplete="off"></div>
+            <div class="row2">
+              <div class="field"><label for="gTarget">Target</label><input type="text" id="gTarget" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+              <div class="field"><label for="gSaved">Saved so far</label><input type="text" id="gSaved" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+            </div>
+            <div class="field"><label for="gCur">Currency</label><select id="gCur"></select></div>
+            <p class="err" id="gErr" role="alert"></p>
+            <div class="formbtns"><button class="btn primary" type="submit" id="gSave">Add goal</button><button class="btn" type="button" id="gCancel">Cancel</button><button class="btn" type="button" id="gDelete" hidden>Delete goal</button></div>
+          </form>
+        </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="mom"><div class="dh">⠿ This period vs last</div><section class="panel" aria-label="This period vs last">
+        <div class="phead"><h3>This period vs last</h3></div>
+        <div id="rp_mom"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="pace"><div class="dh">⠿ Pace &amp; safe to spend</div><section class="panel" aria-label="Pace and safe to spend">
+        <div class="phead"><h3>Pace &amp; safe to spend</h3></div>
+        <div id="rp_pace"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="upc"><div class="dh">⠿ Upcoming commitments</div><section class="panel" aria-label="Upcoming commitments">
+        <div class="phead"><h3>Upcoming commitments</h3></div>
+        <div id="rp_upc"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="trend"><div class="dh">⠿ Savings &amp; net worth</div><section class="panel" aria-label="Savings rate and net worth trend">
+        <div class="phead"><h3>Savings &amp; net worth</h3></div>
+        <div id="rp_trend"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="payee"><div class="dh">⠿ Payees &amp; labels</div><section class="panel" aria-label="Top payees and labels">
+        <div class="phead"><h3>Payees &amp; labels</h3></div>
+        <div id="rp_payee"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+<div class="dp" data-pid="fx"><div class="dh">⠿ Exchange-rate effect</div><section class="panel" aria-label="Exchange-rate effect on net worth">
+        <div class="phead"><h3>Exchange-rate effect</h3></div>
+        <div id="rp_fx"></div>
+      </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 <div class="dp" data-pid="tiles"><div class="dh">⠿ Summary</div><div class="tiles" id="dTiles"></div><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
 <div class="dp" data-pid="spark"><div class="dh">⠿ Spending over time</div><section class="panel" aria-label="Spending over time">
               <div class="phead"><h3>Spending over time</h3><span class="num" id="dSpTot"></span></div>
@@ -1992,7 +2000,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   var now = new Date();
   var todayStr = ds(now.getFullYear(), now.getMonth(), now.getDate());
   var state = { y: now.getFullYear(), m: now.getMonth(), sel: todayStr, view: "cal", disp: "PHP", wallets: [], tx: [], col: null, wcol: null, loaded: false,
-    rates: Object.assign({}, DEF_RATES), budget: { amount: 0, cur: "PHP", goal: 0 }, repInit: false, wSel: null, sortNew: true, lastWallet: null, rep: null };
+    rates: Object.assign({}, DEF_RATES), budget: { amount: 0, cur: "PHP", goal: 0, income: 0 }, repInit: false, wSel: null, sortNew: true, lastWallet: null, rep: null };
 
   /* ===== Ledgers: separate sets of accounts (for example one per person). The app only ever sees the active ledger's slice of the stored data. ===== */
   var LEDGERS = [{ id: "main", name: "Ledger 1" }], ledgerId = "main", RAW = { wallets: [], tx: [], recs: [], goals: [], budgets: [] }, VIEW = {}, WLM = null;
@@ -2095,7 +2103,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var ro = JSON.parse(localStorage.getItem("wl-rates"));
     if (ro) CODES.forEach(function (k) { var v = Number(ro[k]); if (isFinite(v) && v > 0) state.rates[k] = v; });
     var bo = JSON.parse(localStorage.getItem("wl-budget"));
-    if (bo && CODES.indexOf(bo.cur) >= 0 && (Number(bo.amount) > 0 || Number(bo.goal) > 0)) state.budget = { amount: Number(bo.amount) || 0, cur: bo.cur, goal: Number(bo.goal) || 0 };
+    if (bo && CODES.indexOf(bo.cur) >= 0 && (Number(bo.amount) > 0 || Number(bo.goal) > 0 || Number(bo.income) > 0)) state.budget = { amount: Number(bo.amount) || 0, cur: bo.cur, goal: Number(bo.goal) || 0, income: Number(bo.income) || 0 };
   } catch (e) {}
 
   function round2(n) { return Math.round(n * 100) / 100; }
@@ -2391,20 +2399,53 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   var bOpen = false;
   function fillBudget() {
     var b = state.budget, f = function (n) { return n > 0 ? round2(conv(n, b.cur)) : ""; };
-    $("#bAmt").value = f(b.amount); $("#bGoal").value = f(b.goal);
-    $("label[for=bAmt]").textContent = "Budget per month (" + state.disp + ")"; $("label[for=bGoal]").textContent = "Monthly savings goal, optional (" + state.disp + ")";
+    $("#bInc").value = f(b.income); $("#bAmt").value = f(b.amount); $("#bGoal").value = f(b.goal);
+    $("label[for=bInc]").textContent = "Monthly net income (" + state.disp + ")";
+    $("label[for=bAmt]").textContent = "Monthly budget (" + state.disp + ")";
+    $("label[for=bGoal]").textContent = "Monthly savings target (" + state.disp + ")";
   }
+  /* Monthly plan: net income, spending budget and savings target against what was really spent in the chosen dates */
   function renderBudget(days) {
-    var R = fRange(), mo = fMonths(R), budget = state.budget.amount > 0 ? conv(state.budget.amount, state.budget.cur) * mo : 0, r = { exp: spend(R.from, R.to).total }, html;
-    if (budget > 0) {
-      var p = r.exp / budget * 100, over = r.exp > budget, left = budget - r.exp;
-      var isNow = mo === 1 && inRange(todayStr, R), dleft = isNow ? new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1 : 0;
-      html = '<div class="meter"><div class="mtop"><span class="mname">' + esc(fShort(R)) + (mo > 1 ? " (" + mo + " months)" : "") + '</span><span class="mval num">' + D(r.exp) + ' of ' + D(budget) + '</span></div>' +
-        '<div class="bar ' + (over ? "over" : "") + '" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, Math.round(p)) + '"><span style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></span></div>' +
-        '<div class="msub' + (over || p >= 85 ? " warn" : "") + '">' + (over ? D(-left) + " over budget" : Math.round(p) + "% used · " + D(left) + " left" + (dleft > 0 ? " · about " + D(left / dleft) + " a day" : "")) + '</div></div>';
-    } else html = '<p class="empty">Set a monthly spending budget to see how much you have left and a daily allowance.</p>';
+    var R = fRange(), mo = fMonths(R), b = state.budget, m = function (n) { return n > 0 ? conv(n, b.cur) * mo : 0; };
+    var inc = m(b.income), bud = m(b.amount), goal = m(b.goal), E = spend(R.from, R.to).total, html;
+    var isNow = mo === 1 && inRange(todayStr, R), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), dpass = now.getDate(), dleft = isNow ? dim - dpass + 1 : 0;
+    var any = inc > 0 || bud > 0 || goal > 0;
+    if (!any) html = '<p class="empty">Set your monthly net income, budget and savings target to see if you are overspending or on track to save.</p>';
+    else {
+      var saved = inc - E, projE = isNow && dpass >= 5 ? E / dpass * dim : 0;
+      var overBud = bud > 0 && E > bud, short = inc > 0 && goal > 0 && saved < goal;
+      var paceBad = !overBud && !short && projE > 0 && ((bud > 0 && projE > bud) || (inc > 0 && goal > 0 && inc - projE < goal));
+      var tone, msg;
+      if (overBud) { tone = "bad"; msg = "Overspending \u00b7 " + D(E - bud) + " over budget"; }
+      else if (short) { tone = "bad"; msg = "Savings target at risk \u00b7 " + D(goal - saved) + " short"; }
+      else if (paceBad) { tone = "warn"; msg = "Watch your pace \u00b7 at this rate you will spend about " + D(projE) + " this month"; }
+      else { tone = "ok"; msg = (isNow ? "On track" : "Within plan") + (goal > 0 && inc > 0 ? " \u00b7 saving at least your target" : " \u00b7 within budget"); }
+      var meter = function (name, val, p, barCls, sub, warn) {
+        return '<div class="meter"><div class="mtop"><span class="mname">' + name + '</span><span class="mval num">' + val + '</span></div>' +
+          '<div class="bar ' + barCls + '" role="progressbar" aria-label="' + name + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, Math.round(p)) + '"><span style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></span></div>' +
+          '<div class="msub' + (warn ? " warn" : "") + '">' + sub + '</div></div>';
+      };
+      var cells = []; if (inc > 0) cells.push(["Net income", D(inc)]); cells.push(["Spent", D(E)]); if (inc > 0) cells.push(["Left", D(saved, true), cls(saved)]);
+      html = '<div class="plan"><div class="pbadge ' + tone + '">' + esc(msg) + '</div>' +
+        '<div class="cfhead"><span>' + esc(fShort(R)) + (mo > 1 ? " (" + mo + " months)" : "") + '</span></div>' + rpStat(cells);
+      if (bud > 0) {
+        var p = E / bud * 100, left = bud - E;
+        html += meter("Spending budget", D(E) + " of " + D(bud), p, overBud ? "over" : "", overBud ? D(-left) + " over budget" : Math.round(p) + "% used \u00b7 " + D(left) + " left" + (dleft > 0 ? " \u00b7 about " + D(left / dleft) + " a day" : ""), overBud || p >= 85);
+      }
+      if (inc > 0 && goal > 0) {
+        var ps = saved > 0 ? saved / goal * 100 : 0, ok = saved >= goal;
+        html += meter("Savings target", D(saved) + " of " + D(goal), ps, ok ? "ok" : "over", ok ? (isNow ? "You can still spend " + D(saved - goal) + " and reach your target" : "Target reached with " + D(saved - goal) + " to spare") : D(goal - saved) + " short of your target", !ok);
+      }
+      if (projE > 0) html += '<p class="msub">At this pace: about ' + D(projE) + " spent by month end" + (inc > 0 ? ", saving about " + D(inc - projE) : "") + ".</p>";
+      if (inc > 0 && bud > 0 && goal > 0) {
+        var un = inc - bud - goal;
+        if (un < 0) html += '<p class="msub warn">Your budget and savings target add up to ' + D(-un) + " more than your income. Lower one of them.</p>";
+        else if (un > 0) html += '<p class="msub">' + D(un) + " of your income is not set aside for the budget or savings.</p>";
+      }
+      html += "</div>";
+    }
     $("#bMeter").innerHTML = html;
-    $("#bEdit").textContent = bOpen ? "Close" : budget > 0 ? "Edit budget" : "Set budget";
+    $("#bEdit").textContent = bOpen ? "Close" : any ? "Edit plan" : "Set plan";
     $("#bEdit").setAttribute("aria-expanded", String(bOpen)); $("#bForm").hidden = !bOpen;
   }
   $("#bEdit").addEventListener("click", function () {
@@ -2415,9 +2456,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   $("#bCancel").addEventListener("click", function () { bOpen = false; render(); });
   $("#bForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var t = $("#bAmt").value.trim(), bc = state.disp, v = t === "" ? 0 : evalExpr(t, bc), gt = $("#bGoal").value.trim(), gv = gt === "" ? 0 : evalExpr(gt, bc);
-    if (!isFinite(v) || v < 0 || !isFinite(gv) || gv < 0) { $("#bErr").textContent = "Enter a number above 0, or leave it blank for no budget."; return; }
-    state.budget = { amount: round2(v), cur: bc, goal: round2(gv) };
+    var bc = state.disp, rd = function (id) { var t = $(id).value.trim(); return t === "" ? 0 : evalExpr(t, bc); };
+    var iv = rd("#bInc"), v = rd("#bAmt"), gv = rd("#bGoal");
+    if ([iv, v, gv].some(function (x) { return !isFinite(x) || x < 0; })) { $("#bErr").textContent = "Enter a number above 0, or leave a field blank."; return; }
+    state.budget = { amount: round2(v), cur: bc, goal: round2(gv), income: round2(iv) };
     try { localStorage.setItem("wl-budget", JSON.stringify(state.budget)); } catch (x) {} syncPrefs();
     bOpen = false; render();
   });
@@ -5725,8 +5767,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   });
 
   /* ===== Customizable dashboard: drag to reorder, corner to resize ===== */
-  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cashflow", 6], ["mom", 6], ["pace", 6], ["daily", 6], ["upc", 6], ["budgets", 6], ["savings", 6], ["trend", 6], ["cbudget", 12], ["payee", 6], ["debt", 6], ["fx", 6], ["rexp", 6], ["rinc", 6]];
-  var REP_PIDS = ["cashflow", "daily", "budgets", "savings", "cbudget", "rexp", "rinc", "mom", "pace", "upc", "trend", "payee", "debt", "fx"];
+  var DL_DEF = [["accts", 12], ["cards", 12], ["other", 12], ["activity", 6], ["expenses", 6], ["cbudget", 12], ["rexp", 6], ["rinc", 6], ["debt", 6]];
+  var REP_PIDS = ["cbudget", "rexp", "rinc", "debt"];
   function narrowGrid() { return window.matchMedia("(max-width: 899px)").matches; }
   function wgrp(pid) { return REP_PIDS.indexOf(pid) >= 0 ? "rep" : "dash"; }
   function curGrp() { return state.view === "rep" ? "rep" : "dash"; }
@@ -5741,14 +5783,15 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (size.card && size.card.w) size.accts = { w: size.card.w }; else delete size.accts;
     }
     ord = ord.filter(function (p) { return DL_DEF.some(function (d) { return d[0] === p; }); });
+    if ((dl.v || 0) < 4) { var KEEPR = ["cbudget", "rexp", "rinc", "debt"]; ord = ord.filter(function (p) { return KEEPR.indexOf(p) < 0; }).concat(KEEPR); } /* one-time: the Reports tab keeps four widgets, in this order */
     if (ord.indexOf("cards") < 0) { var ai = Math.max(ord.indexOf("accts"), ord.indexOf("expenses")); ord.splice(ai >= 0 ? ai + 1 : ord.length, 0, "cards"); }
     if (ord.indexOf("other") < 0) { var oi = Math.max(ord.indexOf("cards"), ord.indexOf("accts")); ord.splice(oi >= 0 ? oi + 1 : ord.length, 0, "other"); }
     if (ord.indexOf("cashflow") < 0) { var ti = ord.indexOf("tiles"); ord.splice(ti >= 0 ? ti + 1 : ord.length, 0, "cashflow"); }
     DL_DEF.forEach(function (d) { if (ord.indexOf(d[0]) < 0) ord.push(d[0]); });
     delete size.card; Object.keys(size).forEach(function (k) { if (!DL_DEF.some(function (d) { return d[0] === k; })) delete size[k]; });
     var hid = (dl.hidden || []).filter(function (p) { return DL_DEF.some(function (d) { return d[0] === p; }); });
-    if ((dl.v || 0) < 3) hid = hid.filter(function (p) { return wgrp(p) !== "rep"; }); /* one-time: widgets that moved to Reports start visible there */
-    return { order: ord, size: size, hm: Object.assign({}, dl.hm || {}), hidden: hid, v: 3, acct: Object.assign({ order: [], min: 190, sort: "custom", corder: [], csort: "custom", oorder: [], osort: "custom" }, dl.acct || {}) };
+    if ((dl.v || 0) < 4) hid = hid.filter(function (p) { return wgrp(p) !== "rep"; }); /* one-time: the Reports widgets start visible */
+    return { order: ord, size: size, hm: Object.assign({}, dl.hm || {}), hidden: hid, v: 4, acct: Object.assign({ order: [], min: 190, sort: "custom", corder: [], csort: "custom", oorder: [], osort: "custom" }, dl.acct || {}) };
   }
   function applyLayout() {
     if (dlBusy) return;
@@ -5768,7 +5811,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     tray.innerHTML = '<span class="tl">Hidden widgets</span>' + (hidHere.length ? hidHere.map(function (pid) { return '<button type="button" class="btn sm" data-showw="' + pid + '">+ ' + esc(WNAMES[pid]) + "</button>"; }).join("") : '<span class="hint" style="display:inline">None. Use the red Hide pill on a widget to remove it.</span>');
     $("#dEmpty").hidden = dEdit || DL_DEF.some(function (d) { return wgrp(d[0]) === curGrp() && L.hidden.indexOf(d[0]) < 0; });
   }
-  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", cashflow: "Cash flow", daily: "Daily expenses", activity: "Recent activity", expenses: "All expenses", budgets: "Budgets", savings: "My savings", cbudget: "Monthly budget", rexp: "Spending by category", rinc: "Income by category", mom: "This period vs last", pace: "Pace & safe to spend", upc: "Upcoming commitments", trend: "Savings & net worth", payee: "Payees & labels", debt: "Cards & installments", fx: "Exchange-rate effect" };
+  var WNAMES = { accts: "My accounts", cards: "Credit cards", other: "Other accounts", activity: "Recent activity", expenses: "All expenses", cbudget: "Monthly plan", rexp: "Spending by category", rinc: "Income by category", debt: "Cards & installments" };
   [].forEach.call(dGrid.querySelectorAll(".dp"), function (el) {
     var b = document.createElement("button"); b.type = "button"; b.className = "dx"; b.textContent = "✕ Hide"; b.setAttribute("aria-label", "Hide " + (WNAMES[el.getAttribute("data-pid")] || "widget")); el.appendChild(b);
   });
@@ -6022,7 +6065,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (!uid) { useLocal(); return; }
       var base = db.doc("data/users/" + uid + "/wallet");
       state.wcol = base.collection("wallets"); state.col = base.collection("tx"); state.gcol = base.collection("goals"); state.rcol = base.collection("recurring"); pcol = base.collection("prefs");
-      pcol.onSnapshot(function (snap) { snap.docs.forEach(function (d) { if (d.id !== "main") return; var o = d.data() || {}; if (o.budget && CODES.indexOf(o.budget.cur) >= 0) state.budget = { amount: Number(o.budget.amount) || 0, cur: o.budget.cur, goal: Number(o.budget.goal) || 0 }; if (o.rates) CODES.forEach(function (k) { var v = Number(o.rates[k]); if (isFinite(v) && v > 0) state.rates[k] = v; }); if (o.rsrc && o.rsrc.s) state.rsrc = o.rsrc; if (o.eom) state.eom = Object.assign({}, o.eom, state.eom); if (Array.isArray(o.budgets)) setRaw("budgets", o.budgets); if (o.dlayout && Array.isArray(o.dlayout.order) && !dlBusy) state.dl = o.dlayout; if (o.rlayout && Array.isArray(o.rlayout.order)) state.rl = o.rlayout; if (o.clayout && Array.isArray(o.clayout.order)) state.cl = o.clayout; if (o.locks) state.locks = Object.assign({}, state.locks, o.locks); if (o.cats && typeof o.cats === "object") { state.cats = normCats(o.cats); applyCats(); subChipsAll(); } }); prefsReady = true; render(); }, function () {});
+      pcol.onSnapshot(function (snap) { snap.docs.forEach(function (d) { if (d.id !== "main") return; var o = d.data() || {}; if (o.budget && CODES.indexOf(o.budget.cur) >= 0) state.budget = { amount: Number(o.budget.amount) || 0, cur: o.budget.cur, goal: Number(o.budget.goal) || 0, income: Number(o.budget.income) || 0 }; if (o.rates) CODES.forEach(function (k) { var v = Number(o.rates[k]); if (isFinite(v) && v > 0) state.rates[k] = v; }); if (o.rsrc && o.rsrc.s) state.rsrc = o.rsrc; if (o.eom) state.eom = Object.assign({}, o.eom, state.eom); if (Array.isArray(o.budgets)) setRaw("budgets", o.budgets); if (o.dlayout && Array.isArray(o.dlayout.order) && !dlBusy) state.dl = o.dlayout; if (o.rlayout && Array.isArray(o.rlayout.order)) state.rl = o.rlayout; if (o.clayout && Array.isArray(o.clayout.order)) state.cl = o.clayout; if (o.locks) state.locks = Object.assign({}, state.locks, o.locks); if (o.cats && typeof o.cats === "object") { state.cats = normCats(o.cats); applyCats(); subChipsAll(); } }); prefsReady = true; render(); }, function () {});
       state.rcol.onSnapshot(function (snap) {
         setRaw("recs", snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o; })); render();
       }, function () {});
