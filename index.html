@@ -106,6 +106,39 @@
   .rpill { width: 28px; height: 28px; padding: 0; justify-content: center; }
   .rpill .lt { display: none; }
 }
+/* Currency: panel layout */
+#curPane > .panel { padding: 20px 22px 18px; }
+#curPane .mk-top { align-items: center; gap: 12px; }
+#curPane .mk-top h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+#curPane .mk-btns { gap: 8px; flex-wrap: nowrap; }
+#curPane .mk-btns .btn { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: transparent; font-size: 12.5px; font-weight: 500; color: var(--ink); transition: background .35s ease, border-color .35s ease, opacity .35s ease; }
+#curPane .mk-btns .btn:hover { background: var(--hover); border-color: var(--hair); }
+#curPane .mk-btns #rFetch { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+#curPane .mk-btns #rFetch:hover { opacity: .88; background: var(--ink); }
+#curPane #rSubT { margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--muted); }
+#curPane .mk-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; margin: 16px 0 14px; padding: 0; border: 0; }
+#curPane .mk-ctl .field { width: auto; min-width: 0; margin: 0; }
+#curPane .mk-ctl .field label { display: block; margin: 0 0 6px 2px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#curPane .mk-ctl select { width: 100%; height: 40px; min-height: 0; padding: 0 12px; border: 1px solid var(--hair); border-radius: 12px; background-color: var(--hover); font-size: 14px; font-weight: 500; transition: border-color .3s ease, background-color .3s ease; }
+#curPane .mk-ctl select:hover, #curPane .mk-ctl select:focus { border-color: var(--accent); outline: none; }
+#curPane #rNote { margin: 14px 2px 0; font-size: 12px; color: var(--muted); }
+#curPane .mk-fine { margin: 6px 2px 0; font-size: 11px; line-height: 1.5; opacity: .7; }
+#rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { text-align: right; padding-right: 4px; }
+#rTable.rclean .t td { font-size: 15px; }
+#rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { width: 17%; }
+#rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { width: 16%; }
+#rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { padding-left: 2px; }
+@media (max-width: 560px) {
+  #curPane > .panel { padding: 16px 14px 14px; }
+  #curPane .mk-top h3 { font-size: 16px; }
+  #curPane .mk-btns .btn { padding: 0 11px; }
+  #curPane .mk-ctl { gap: 8px; grid-template-columns: 1fr 1.3fr .8fr; }
+  #curPane .mk-ctl select { height: 38px; padding: 0 6px; border-radius: 10px; font-size: 12.5px; }
+  #curPane .mk-ctl .field label { font-size: 9.5px; letter-spacing: .05em; }
+  #rTable.rclean .t td, #rTable.rclean .t td:first-child, #rTable.rclean .t td:last-child { font-size: 13px; }
+  #rTable.rclean .t th:last-child, #rTable.rclean .t td:last-child { padding-right: 0; width: 10%; }
+  #rTable.rclean .t th:first-child, #rTable.rclean .t td:first-child { width: 20%; }
+}
 @media (prefers-reduced-motion: reduce) { .rdot { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .mk-ico.spin svg { animation-duration: 2.4s; } .mk-item, .mk-row, .mk-grip { transition-duration: .01s; } }
 </style></head><body>
@@ -1486,13 +1519,12 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     </section>
     <div id="curPane">
     <section class="panel" aria-label="Monthly closing rates">
-      <div class="mk-top"><h3>Monthly closing rates</h3></div>
+      <div class="mk-top"><h3>Monthly closing rates</h3><div class="mk-btns"><button type="button" class="btn sm" id="rFetch">Update rates</button><button type="button" class="btn sm" id="rReset" title="Reset latest rates">Reset</button></div></div>
       <p class="legend" id="rSubT"></p>
       <div class="mk-ctl">
-        <div class="field"><label for="disp">Show all amounts in</label><select id="disp"></select></div>
-        <div class="field"><label for="rBase">Rates for 1 unit of</label><select id="rBase"></select></div>
-        <div class="field"><label for="rYear">Show</label><select id="rYear"></select></div>
-        <div class="mk-btns"><button type="button" class="btn sm" id="rFetch">Update rates</button><button type="button" class="btn sm" id="rReset">Reset latest rates</button></div>
+        <div class="field"><label for="disp">Amounts in</label><select id="disp"></select></div>
+        <div class="field"><label for="rBase">1 unit of</label><select id="rBase"></select></div>
+        <div class="field"><label for="rYear">Year</label><select id="rYear"></select></div>
       </div>
       <div id="rTable" class="rclean"></div>
       <p class="legend" id="rNote"></p>
@@ -4477,7 +4509,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#rBase").innerHTML = CODES.map(function (k) { return '<option value="' + k + '">' + esc(CUR[k].sym + " " + CUR[k].name) + "</option>"; }).join(""); $("#rBase").value = rBase;
     $("#rYear").innerHTML = ys.map(function (y) { return "<option>" + y + "</option>"; }).join(""); $("#rYear").value = String(rYear);
     var cols = CODES.filter(function (k) { return k !== rBase; });
-    var dpc = {}; cols.forEach(function (c) { var v = state.rates[c] / state.rates[rBase]; dpc[c] = v >= 100 ? 2 : v >= 10 ? 3 : 4; });
+    var dpc = {}; cols.forEach(function (c) { var v = state.rates[c] / state.rates[rBase]; dpc[c] = 2; });
     var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     var rows = keys.filter(function (k) { return k.indexOf(rYear + "-") === 0; }).map(function (k) {
       var L = state.locks[k], R = L || state.rates, locked = L && !L._u, tip, cls, ic, lb;
@@ -4555,7 +4587,13 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     if (t.id === "mkKey") { mkSetKey(); return; }
     if (t.id === "mkAdd") {
       var v = (prompt(mkSub === "stocks" ? "Ticker (e.g. AAPL)" : "Pair or symbol (e.g. USDSGD)") || "").trim().toUpperCase().replace(/[^A-Z0-9.:_-]/g, "").slice(0, 16);
-      if (!v) return; var a = mkSub === "stocks" ? MKX.stocks : MKX.extra; if (a.indexOf(v) < 0) a.push(v); mkSave(); renderMarkets();
+      if (!v) return; var a = mkSub === "stocks" ? MKX.stocks : MKX.extra; var isNew = a.indexOf(v) < 0; if (isNew) a.push(v); mkSave(); renderMarkets();
+      if (isNew) {
+        if (mkSub === "stocks") {
+          if (!MKS.key) mkNote("Add a free Finnhub key (Connect live feed) to price " + v + ".");
+          else mkSeedStocks().then(function (n) { renderMarkets(); if (!n) mkNote("Couldn't price " + v + ". Check the ticker symbol."); });
+        } else mkRefresh();
+      }
     }
   });
   (function () {
@@ -4725,20 +4763,29 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         return get(host + "/" + d.toISOString().slice(0, 10) + "?base=USD").catch(function () { return null; }).then(function (p) { return { n: n, p: p }; });
       });
     }
-    load("https://api.frankfurter.dev/v1").catch(function () { return load("https://api.frankfurter.app"); }).then(function (o) {
-      var R = Object.assign({ USD: 1 }, o.n.rates), P = o.p ? Object.assign({ USD: 1 }, o.p.rates) : null, q = {}, cnt = 0, keep = MKL.q || {};
-      var names = MK.filter(function (x) { return x.g === "forex"; }).map(function (x) { return x.s; }).concat(MKX.extra);
+    function ecb() { return load("https://api.frankfurter.dev/v1").catch(function () { return load("https://api.frankfurter.app"); }).then(function (o) { return { R: Object.assign({ USD: 1 }, o.n.rates), P: o.p ? Object.assign({ USD: 1 }, o.p.rates) : null, d: o.n.date }; }); }
+    function erapi() { return get("https://open.er-api.com/v6/latest/USD").then(function (j) { if (j.result !== "success") throw new Error("bad"); return { R: Object.assign({ USD: 1 }, j.rates), P: null, d: new Date().toISOString().slice(0, 10) }; }); }
+    Promise.all([ecb().catch(function () { return null; }), erapi().catch(function () { return null; })]).then(function (r) {
+      var E = r[0], A = r[1], q = {}, cnt = 0, miss = [], keep = MKL.q || {};
+      if (!E && !A) { fin("Could not reach the rate service, so prices are unchanged.", false); return; }
+      var names = MK.filter(function (x) { return x.g === "forex" || x.g === "metals"; }).map(function (x) { return x.s; }).concat(MKX.extra);
       names.forEach(function (sym) {
-        if (!/^[A-Z]{6}$/.test(sym)) return;
-        var a = sym.slice(0, 3), c = sym.slice(3); if (!R[a] || !R[c]) return;
-        var px = R[c] / R[a], ch = null;
-        if (P && P[a] && P[c]) ch = (px / (P[c] / P[a]) - 1) * 100;
-        q[sym] = { p: px, c: ch, src: "ecb", dp: px >= 100 ? 3 : px >= 10 ? 4 : 5 }; if (keep[sym] && keep[sym].live) { q[sym].p = keep[sym].p; q[sym].dp = keep[sym].dp; q[sym].live = 1; } cnt++;
+        var rt = mkRoute(sym, false); if (rt && rt.k === "b") return;
+        var a = sym.slice(0, 3), c = sym.slice(3);
+        var src = /^[A-Z]{6}$/.test(sym) ? (E && E.R[a] && E.R[c] ? E : A && A.R[a] && A.R[c] ? A : null) : null;
+        if (!src) { if (MKX.extra.indexOf(sym) >= 0) miss.push(sym); return; }
+        var px = src.R[c] / src.R[a], ch = null;
+        if (src === E && E.P && E.P[a] && E.P[c]) ch = (px / (E.P[c] / E.P[a]) - 1) * 100;
+        q[sym] = { p: px, c: ch, dp: /^XA[UG]/.test(sym) ? 2 : px >= 100 ? 3 : px >= 10 ? 4 : 5 };
+        if (src === E) q[sym].src = "ecb";
+        if (keep[sym] && keep[sym].live) { q[sym].p = keep[sym].p; q[sym].dp = keep[sym].dp; q[sym].live = 1; }
+        cnt++;
       });
-      if (!cnt) { fin("No pairs here could be priced from the rate service.", false); return; }
-      MKL = { t: Date.now(), d: o.n.date, q: Object.assign({}, keep, q) };
+      var tail = miss.length ? " Couldn't price " + miss.join(", ") + " (check the symbol)." : "";
+      if (!cnt) { fin("No pairs here could be priced." + tail, false); return; }
+      MKL = { t: Date.now(), d: (E || A).d, q: Object.assign({}, keep, q) };
       try { localStorage.setItem("wallet-mk-live", JSON.stringify(MKL)); } catch (e) {}
-      fin(cnt + (cnt === 1 ? " pair" : " pairs") + " refreshed. Metals and crypto stay as samples.", true);
+      fin(cnt + (cnt === 1 ? " pair" : " pairs") + " refreshed." + tail, true);
     }).catch(function () { fin("Could not reach the rate service, so prices are unchanged.", false); });
   }
   (function () {
