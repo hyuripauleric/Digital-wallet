@@ -20,6 +20,10 @@
 .mk-x { border: 0; background: transparent; color: var(--muted); width: 28px; height: 28px; border-radius: 50%; font-size: 16px; line-height: 1; }
 .mk-x:hover { color: var(--loss); background: var(--hover); }
 .mk-empty { padding: 22px 4px; text-align: center; color: var(--muted); font-size: 13.5px; }
+.mk-ctl { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: flex-end; margin: 12px 0 14px; padding: 12px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.mk-ctl .field { width: auto; flex: 1 1 150px; } .mk-ctl select { width: 100%; }
+.mk-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.mk-fine { font-size: 11.5px; opacity: .85; }
 .mk-foot { margin: 14px 2px 0; font-size: 12px; color: var(--muted); }
 #ratesView[data-sub="currency"] #mkPane, #ratesView:not([data-sub="currency"]) #curPane { display: none; }
 @media (max-width: 520px) { .mk-row { gap: 10px; } .mk-tabs button { padding: 0 13px; } }
@@ -1389,8 +1393,6 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   <div class="view" id="ratesView" data-sub="currency" hidden>
     <div class="mk-tabs" role="tablist" aria-label="Rates">
       <button type="button" role="tab" data-mk="currency" aria-selected="true">Currency</button>
-      <button type="button" role="tab" data-mk="metals" aria-selected="false">Metals</button>
-      <button type="button" role="tab" data-mk="crypto" aria-selected="false">Crypto</button>
       <button type="button" role="tab" data-mk="forex" aria-selected="false">Forex</button>
       <button type="button" role="tab" data-mk="stocks" aria-selected="false">Stocks</button>
     </div>
@@ -1401,19 +1403,18 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <p class="mk-foot">Live quotes by TradingView. Prices are in each pair's quote currency and don't change your monthly rates.</p>
     </section>
     <div id="curPane">
-    <div class="convbar">
-      <div class="field"><label for="disp">Show all amounts in</label><select id="disp"></select></div>
-      <div class="field"><label for="rBase">Rates for 1 unit of</label><select id="rBase"></select></div>
-      <div class="field"><label for="rYear">Show</label><select id="rYear"></select></div>
-      <button type="button" class="btn sm" id="rFetch">Update rates</button>
-      <button type="button" class="btn sm" id="rReset">Reset latest rates</button>
-      <p class="convnote">Every month locks automatically at its closing rate as soon as it ends, even months with no transactions, and then stays put. The open month follows the live rate, refreshed every 10 minutes while the page is open. Type over a rate to override it; unlock a month to edit its rates.</p>
-    </div>
     <section class="panel" aria-label="Monthly closing rates">
-      <h3>Monthly closing rates</h3>
+      <div class="mk-top"><h3>Monthly closing rates</h3></div>
       <p class="legend" id="rSubT"></p>
+      <div class="mk-ctl">
+        <div class="field"><label for="disp">Show all amounts in</label><select id="disp"></select></div>
+        <div class="field"><label for="rBase">Rates for 1 unit of</label><select id="rBase"></select></div>
+        <div class="field"><label for="rYear">Show</label><select id="rYear"></select></div>
+        <div class="mk-btns"><button type="button" class="btn sm" id="rFetch">Update rates</button><button type="button" class="btn sm" id="rReset">Reset latest rates</button></div>
+      </div>
       <div id="rTable"></div>
       <p class="legend" id="rNote"></p>
+      <p class="legend mk-fine">Every month locks automatically at its closing rate as soon as it ends, even months with no transactions, and then stays put. The open month follows the live rate, refreshed every 10 minutes while the page is open. Type over a rate to override it; unlock a month to edit its rates.</p>
     </section>
     </div>
   </div>
@@ -4437,7 +4438,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var rv = $("#ratesView"); rv.setAttribute("data-sub", mkSub);
     Array.prototype.forEach.call(rv.querySelectorAll(".mk-tabs button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mk") === mkSub ? "true" : "false"); });
     if (mkSub === "currency") return;
-    var names = { metals: "Metals", crypto: "Crypto", forex: "Forex", stocks: "Stocks" };
+    var names = { forex: "Forex", stocks: "Stocks" };
     $("#mkTitle").textContent = names[mkSub];
     var chips = mkSub === "stocks" ? [] : [["all", "All"], ["majors", "Majors"], ["metals", "Metals"], ["crypto", "Crypto"]];
     $("#mkChips").innerHTML = chips.map(function (c) { return '<button type="button" class="chp" data-mf="' + c[0] + '" aria-pressed="' + (mkFilt === c[0]) + '">' + c[1] + "</button>"; }).join("") + '<button type="button" class="chp add" id="mkAdd">+ Add ' + (mkSub === "stocks" ? "ticker" : "pair") + "</button>";
@@ -4451,7 +4452,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   }
   $("#ratesView").addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("button") : null; if (!t) return;
-    if (t.hasAttribute("data-mk")) { mkSub = t.getAttribute("data-mk"); mkFilt = mkSub === "metals" || mkSub === "crypto" ? mkSub : "all"; renderMarkets(); return; }
+    if (t.hasAttribute("data-mk")) { mkSub = t.getAttribute("data-mk"); mkFilt = "all"; renderMarkets(); return; }
     if (t.hasAttribute("data-mf")) { mkFilt = t.getAttribute("data-mf"); renderMarkets(); return; }
     if (t.id === "mkAdd") {
       var v = (prompt(mkSub === "stocks" ? "Ticker (e.g. AAPL)" : "Pair or symbol (e.g. USDSGD)") || "").trim().toUpperCase().replace(/[^A-Z0-9.:_-]/g, "").slice(0, 16);
