@@ -4891,6 +4891,15 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     mkStat(mkMsg || (mkSorting ? "Drag the handle to reorder. Your top row is your first " + (mkSub === "stocks" ? "ticker." : "pair.") : live));
   }
   function mkNote(t) { mkMsg = t; mkSync(); clearTimeout(mkNote._h); mkNote._h = setTimeout(function () { mkMsg = ""; mkSync(); }, 6000); }
+  /* Daily change fallback: pairs the ECB has no history for (gold, silver, other currencies) are compared with the last price saved on an earlier day */
+  var MKB = {}; try { MKB = JSON.parse(localStorage.getItem("wallet-mk-base") || "{}") || {}; } catch (e) { MKB = {}; }
+  function mkBase(sym, px, dt) {
+    var b = MKB[sym];
+    if (!b || !b.d) b = MKB[sym] = { d: dt, p: px };
+    else if (dt > b.d) { b.pp = b.p; b.d = dt; b.p = px; }
+    else if (dt === b.d) b.p = px;
+    return b.pp > 0 ? (px / b.pp - 1) * 100 : null;
+  }
   function mkRefresh() {
     if (mkBusy) return; mkBusy = true;
     var b = $("#mkRefresh"); b.classList.add("spin"); b.disabled = true;
@@ -4924,15 +4933,16 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         if (!src) { if (MKX.extra.indexOf(sym) >= 0) miss.push(sym); return; }
         var px = src.R[c] / src.R[a], ch = null;
         if (src === E && E.P && E.P[a] && E.P[c]) ch = (px / (E.P[c] / E.P[a]) - 1) * 100;
+        var bc = mkBase(sym, px, src.d); if (ch == null) ch = bc;
         q[sym] = { p: px, c: ch, dp: /^XA[UG]/.test(sym) ? 2 : px >= 100 ? 3 : px >= 10 ? 4 : 5 };
-        if (src === E) q[sym].src = "ecb";
+        if (src === E || ch != null) q[sym].src = "ecb";
         if (keep[sym] && keep[sym].live) { q[sym].p = keep[sym].p; q[sym].dp = keep[sym].dp; q[sym].live = 1; }
         cnt++;
       });
       var tail = miss.length ? " Couldn't price " + miss.join(", ") + " (check the symbol)." : "";
       if (!cnt) { fin("No pairs here could be priced." + tail, false); return; }
       MKL = { t: Date.now(), d: (E || A).d, q: Object.assign({}, keep, q) };
-      try { localStorage.setItem("wallet-mk-live", JSON.stringify(MKL)); } catch (e) {}
+      try { localStorage.setItem("wallet-mk-live", JSON.stringify(MKL)); localStorage.setItem("wallet-mk-base", JSON.stringify(MKB)); } catch (e) {}
       fin(cnt + (cnt === 1 ? " pair" : " pairs") + " refreshed." + tail, true);
     }).catch(function () { fin("Could not reach the rate service, so prices are unchanged.", false); });
   }
