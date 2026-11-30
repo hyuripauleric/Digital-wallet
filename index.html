@@ -1,4 +1,29 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" id="themeColor" content="#f6f6f4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wallet"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" id="themeColor" content="#f6f6f4"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wallet"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Rates: market sub-tabs and watchlist */
+.mk-tabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 14px; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.mk-tabs::-webkit-scrollbar { display: none; }
+.mk-tabs button { flex: 1 0 auto; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px; transition: background .2s, color .2s; }
+.mk-tabs button:hover { color: var(--ink); }
+.mk-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.mk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mk-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: #b8860b; background: color-mix(in srgb, #d4a017 16%, transparent); border: 1px solid color-mix(in srgb, #d4a017 40%, transparent); }
+:root[data-theme="dark"] .mk-badge { color: #f0c24a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk-badge { color: #f0c24a; } }
+.mk-chips { margin: 12px 0 4px; }
+.mk-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.mk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 13px 2px; border-top: 1px solid var(--hair); }
+.mk-row:first-child { border-top: 0; }
+.mk-sym { font-weight: 700; letter-spacing: .01em; }
+.mk-desc { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.mk-px { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
+.mk-chg { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; min-width: 62px; text-align: right; }
+.mk-x { border: 0; background: transparent; color: var(--muted); width: 28px; height: 28px; border-radius: 50%; font-size: 16px; line-height: 1; }
+.mk-x:hover { color: var(--loss); background: var(--hover); }
+.mk-empty { padding: 22px 4px; text-align: center; color: var(--muted); font-size: 13.5px; }
+.mk-foot { margin: 14px 2px 0; font-size: 12px; color: var(--muted); }
+#ratesView[data-sub="currency"] #mkPane, #ratesView:not([data-sub="currency"]) #curPane { display: none; }
+@media (max-width: 520px) { .mk-row { gap: 10px; } .mk-tabs button { padding: 0 13px; } }
+</style></head><body>
 <title>Wallet</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1361,7 +1386,21 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     </section>
   </div>
 
-  <div class="view" id="ratesView" hidden>
+  <div class="view" id="ratesView" data-sub="currency" hidden>
+    <div class="mk-tabs" role="tablist" aria-label="Rates">
+      <button type="button" role="tab" data-mk="currency" aria-selected="true">Currency</button>
+      <button type="button" role="tab" data-mk="metals" aria-selected="false">Metals</button>
+      <button type="button" role="tab" data-mk="crypto" aria-selected="false">Crypto</button>
+      <button type="button" role="tab" data-mk="forex" aria-selected="false">Forex</button>
+      <button type="button" role="tab" data-mk="stocks" aria-selected="false">Stocks</button>
+    </div>
+    <section class="panel" id="mkPane" aria-label="Market watchlist">
+      <div class="mk-top"><h3 id="mkTitle">Forex</h3><span class="mk-badge" id="mkBadge">Sample prices</span></div>
+      <div class="chips sub mk-chips" id="mkChips"></div>
+      <ul class="mk-list" id="mkList"></ul>
+      <p class="mk-foot">Live quotes by TradingView. Prices are in each pair's quote currency and don't change your monthly rates.</p>
+    </section>
+    <div id="curPane">
     <div class="convbar">
       <div class="field"><label for="disp">Show all amounts in</label><select id="disp"></select></div>
       <div class="field"><label for="rBase">Rates for 1 unit of</label><select id="rBase"></select></div>
@@ -1376,6 +1415,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <div id="rTable"></div>
       <p class="legend" id="rNote"></p>
     </section>
+    </div>
   </div>
 </div>
 
@@ -4368,6 +4408,57 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#rSubT").textContent = "How much of each currency 1 " + CUR[rBase].sym + " buys";
     $("#rNote").textContent = rateNote || "Type over any rate to override it. Locked months stay put until you unlock them.";
   }
+
+  /* Rates: market watchlist (informational only; never touches state.rates or state.locks) */
+  var MK = [
+    { s: "XAUUSD", d: "Gold / US Dollar", p: 4000, dp: 2, c: 0.42, g: "metals" },
+    { s: "XAGUSD", d: "Silver / US Dollar", p: 50, dp: 2, c: -0.85, g: "metals" },
+    { s: "BTCUSD", d: "Bitcoin / US Dollar", p: 89986, dp: 2, c: 1.24, g: "crypto" },
+    { s: "ETHUSD", d: "Ethereum / US Dollar", p: 2991.7, dp: 2, c: -0.67, g: "crypto" },
+    { s: "EURUSD", d: "Euro / US Dollar", p: 1.16, dp: 5, c: 0.12, g: "forex", m: 1 },
+    { s: "GBPUSD", d: "British Pound / US Dollar", p: 1.3191, dp: 5, c: -0.08, g: "forex", m: 1 },
+    { s: "AUDUSD", d: "Australian Dollar / US Dollar", p: 0.6735, dp: 5, c: 0.21, g: "forex", m: 1 },
+    { s: "USDJPY", d: "US Dollar / Japanese Yen", p: 159.3, dp: 3, c: -0.15, g: "forex", m: 1 },
+    { s: "USDPHP", d: "US Dollar / Philippine Peso", p: 63.68, dp: 3, c: 0.05, g: "forex" }
+  ];
+  var mkSub = "currency", mkFilt = "all", MKX = { stocks: [], extra: [] };
+  try { var _mx = JSON.parse(localStorage.getItem("wallet-mk-extra") || "null"); if (_mx && _mx.stocks) MKX = _mx; } catch (e) {}
+  function mkSave() { try { localStorage.setItem("wallet-mk-extra", JSON.stringify(MKX)); } catch (e) {} }
+  function mkItems() {
+    if (mkSub === "stocks") return MKX.stocks.map(function (t) { return { s: t, d: "Added ticker", custom: "stocks" }; });
+    var all = MK.concat(MKX.extra.map(function (t) { return { s: t, d: "Added pair", custom: "extra" }; }));
+    return all.filter(function (x) {
+      if (mkFilt === "all") return true;
+      if (mkFilt === "majors") return x.m;
+      return x.g === mkFilt;
+    });
+  }
+  function renderMarkets() {
+    var rv = $("#ratesView"); rv.setAttribute("data-sub", mkSub);
+    Array.prototype.forEach.call(rv.querySelectorAll(".mk-tabs button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mk") === mkSub ? "true" : "false"); });
+    if (mkSub === "currency") return;
+    var names = { metals: "Metals", crypto: "Crypto", forex: "Forex", stocks: "Stocks" };
+    $("#mkTitle").textContent = names[mkSub];
+    var chips = mkSub === "stocks" ? [] : [["all", "All"], ["majors", "Majors"], ["metals", "Metals"], ["crypto", "Crypto"]];
+    $("#mkChips").innerHTML = chips.map(function (c) { return '<button type="button" class="chp" data-mf="' + c[0] + '" aria-pressed="' + (mkFilt === c[0]) + '">' + c[1] + "</button>"; }).join("") + '<button type="button" class="chp add" id="mkAdd">+ Add ' + (mkSub === "stocks" ? "ticker" : "pair") + "</button>";
+    var it = mkItems();
+    $("#mkBadge").hidden = mkSub === "stocks" && !it.length;
+    $("#mkList").innerHTML = it.length ? it.map(function (x) {
+      var px = x.p == null ? "–" : x.p.toLocaleString("en-US", { minimumFractionDigits: x.dp, maximumFractionDigits: x.dp });
+      var ch = x.c == null ? '<span class="mk-chg" style="color:var(--muted)">–</span>' : '<span class="mk-chg ' + (x.c < 0 ? "loss" : "win") + '">' + (x.c < 0 ? "\u2212" : "+") + Math.abs(x.c).toFixed(2) + "%</span>";
+      return '<li class="mk-row"><div><div class="mk-sym">' + esc(x.s) + '</div><div class="mk-desc">' + esc(x.d) + '</div></div><span class="mk-px">' + px + "</span>" + ch + (x.custom ? "" : "") + "</li>";
+    }).join("") : '<li class="mk-empty">Nothing here yet. Use + Add ticker to start a watchlist.</li>';
+  }
+  $("#ratesView").addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("button") : null; if (!t) return;
+    if (t.hasAttribute("data-mk")) { mkSub = t.getAttribute("data-mk"); mkFilt = mkSub === "metals" || mkSub === "crypto" ? mkSub : "all"; renderMarkets(); return; }
+    if (t.hasAttribute("data-mf")) { mkFilt = t.getAttribute("data-mf"); renderMarkets(); return; }
+    if (t.id === "mkAdd") {
+      var v = (prompt(mkSub === "stocks" ? "Ticker (e.g. AAPL)" : "Pair or symbol (e.g. USDSGD)") || "").trim().toUpperCase().replace(/[^A-Z0-9.:_-]/g, "").slice(0, 16);
+      if (!v) return; var a = mkSub === "stocks" ? MKX.stocks : MKX.extra; if (a.indexOf(v) < 0) a.push(v); mkSave(); renderMarkets();
+    }
+  });
+  renderMarkets();
   $("#rBase").addEventListener("change", function () { rBase = this.value; renderRates(); });
   $("#rYear").addEventListener("change", function () { rYear = +this.value; renderRates(); });
   $("#rTable").addEventListener("change", function (e) {
