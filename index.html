@@ -1567,7 +1567,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <button type="button" role="tab" data-mk="forex" aria-selected="false">Forex</button>
       <button type="button" role="tab" data-mk="stocks" aria-selected="false">Stocks</button>
     </div>
-    <div class="dbar"><div class="dtools"><button type="button" class="btn sm" id="rCust" aria-pressed="false">Customize layout</button><button type="button" class="btn sm" id="rReset" hidden>Reset layout</button></div></div>
+    <div class="dbar" hidden><div class="dtools"><button type="button" class="btn sm" id="rCust" aria-pressed="false">Customize layout</button><button type="button" class="btn sm" id="rReset" hidden>Reset layout</button></div></div>
     <p class="hint" id="rHint" hidden>Drag a panel's pill to move it and its corner handle to resize it (on a phone the handle changes the height). Use the red Hide pill to remove a panel, and the + buttons below to bring it back. Double-click the corner for automatic height.</p>
     <div class="addtray" id="rTray" hidden></div>
     <div id="rGrid" class="cgrid">
@@ -6005,7 +6005,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       var hh = narrowGrid() ? R.hm[d[0]] : z.h;
       if (hh) { el.style.setProperty("--h", hh + "px"); el.setAttribute("data-h", "1"); } else { el.style.removeProperty("--h"); el.removeAttribute("data-h"); }
     });
-    rGrid.classList.toggle("edit", rEdit);
+    rGrid.classList.toggle("edit", rEdit); $("#rCust").parentNode.parentNode.hidden = !rEdit;
     var sub = rtSub(), hid = R.hidden.filter(function (p) { return RT_SUB[p] === sub; });
     $("#rTray").hidden = $("#rHint").hidden = $("#rReset").hidden = !rEdit; $("#rEmpty").hidden = rEdit || !hid.length;
     $("#rTray").innerHTML = '<span class="tl">Hidden panels</span>' + (hid.length ? hid.map(function (p) { return '<button type="button" class="btn sm" data-rshow="' + p + '">+ ' + esc(RT_NAME[p]) + "</button>"; }).join("") : '<span class="hint" style="display:inline">None. Use the red Hide pill on a panel to remove it.</span>');
@@ -6029,7 +6029,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   });
   wireDnD(rGrid, function () { return rEdit; }, rtGet, rtSave);
   $("#rCust").addEventListener("click", function () {
-    rEdit = !rEdit; this.textContent = rEdit ? "Done" : "Customize layout"; this.setAttribute("aria-pressed", String(rEdit)); applyRatesLayout();
+    rEdit = !rEdit; this.textContent = rEdit ? "Done" : "Customize layout"; this.setAttribute("aria-pressed", String(rEdit)); $("#wTitle").setAttribute("aria-pressed", String(rEdit)); applyRatesLayout();
   });
   $("#rReset").addEventListener("click", function () { var L = dlGet(); delete L.rt; saveLayout(L); render(); });
   var swallow = false, wiggle = false;
@@ -6124,8 +6124,9 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     }
     $("#monthLabel").textContent = MONTHS[state.m] + " " + state.y;
     var db = $("#dCust"), ch = $("#wTitle");
+    ch.textContent = { dash: "Dashboard", rep: "Reports", rec: "Recurring", rates: "Rates" }[state.view] || "Wallet";
     db.parentNode.parentNode.hidden = db.getAttribute("aria-pressed") !== "true";
-    ch.setAttribute("aria-pressed", String((state.view === "dash" || state.view === "rep") && db.getAttribute("aria-pressed") === "true"));
+    ch.setAttribute("aria-pressed", String(((state.view === "dash" || state.view === "rep") && db.getAttribute("aria-pressed") === "true") || (state.view === "rates" && rEdit)));
     if (!state.repInit) {
       state.repInit = true; $("#rFrom").value = ds(state.y, state.m, 1); $("#rTo").value = ds(state.y, state.m, new Date(state.y, state.m + 1, 0).getDate());
     }
