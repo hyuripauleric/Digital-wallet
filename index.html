@@ -38,6 +38,14 @@ html.v-rates #pills, html.v-rates #status.quote, html.v-rates .ledgerbar { displ
 header.top .tc-acts { display: none; gap: 8px; align-items: center; flex-wrap: nowrap; }
 html.v-rates header.top .tc-acts { display: flex; }
 html.v-rates header.top #qaWallet { display: none; }
+/* Trade tab: Capital / Balance / Today pills in the top-right corner, level with the "Trade" title */
+header.top .tc-pills { display: none; flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 0 0 0 auto; }
+html.v-rates header.top .tc-pills { display: flex; }
+html.v-rates header.top .cur { margin-left: 0; }
+header.top .tc-pill { display: inline-flex; align-items: baseline; gap: 7px; padding: 4px 11px; border: 1px solid var(--hair); border-radius: 999px; background: var(--glass-field); font-size: 12px; color: var(--muted); white-space: nowrap; }
+header.top .tc-pill b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+header.top .tc-pill b.win { color: var(--win); } header.top .tc-pill b.loss { color: var(--loss); }
+@media (max-width: 699px) { header.top .tc-pills { gap: 4px; } header.top .tc-pill { gap: 4px; padding: 3px 8px; font-size: 11px; } }
 header.top .tc-btn { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass-field); color: var(--ink); font-size: 13px; font-weight: 500; white-space: nowrap; transition: border-color .15s, background-color .15s, transform .12s; }
 header.top .tc-btn:hover { border-color: var(--accent); }
 header.top .tc-btn:active { transform: scale(.97); }
@@ -1582,6 +1590,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 <div class="app">
   <header class="top">
     <h1><button type="button" id="wTitle" class="wtitle" aria-pressed="false" title="Customize layout">Wallet</button></h1>
+    <div class="tc-pills" id="tcPills" aria-label="Snapshot"></div>
     <div class="cur">
       <button type="button" class="themesw" id="themeSw" role="switch" aria-checked="false" aria-label="Dark mode">
         <span class="knob" aria-hidden="true">
@@ -1773,7 +1782,6 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <div class="phead"><h3>Trade overview</h3>
       </div>
       <p class="tc-status" id="tcStatus" role="status">Saved in this browser only.</p>
-      <div class="tc-pills" id="tcPills" aria-label="Snapshot"></div>
     </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
     <div class="dp tcw" id="calGoal" data-pid="rcgoal"><div class="dh">⠿ Targets</div>
     <section class="panel tcp" aria-label="Targets">
