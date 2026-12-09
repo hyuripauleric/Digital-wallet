@@ -1031,7 +1031,7 @@ dialog .dlghead { position: sticky; top: -18px; z-index: 6; margin: -18px -20px 
 /* header: "Wallet" title on the left (tap it to customize the layout); theme switch + "+ Wallet" in the top-right corner */
 header.top { align-items: center; gap: 12px; }
 header.top h1 { flex: 1 1 auto; min-width: 0; }
-.wtitle { background: none; border: 0; margin: 0; padding: 4px 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; border-radius: 8px; -webkit-tap-highlight-color: transparent; transition: color .15s; }
+.wtitle { background: none; border: 0; margin: 0; padding: 4px 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; border-radius: 8px; -webkit-tap-highlight-color: transparent; transition: color .6s ease; }
 .wtitle[aria-pressed="true"] { color: var(--accent); }
 header.top .cur { flex: 0 0 auto; margin-left: auto; justify-content: flex-end; flex-wrap: nowrap; }
 header.top .cur #qaWallet { flex: none; width: auto; padding: 0 14px; white-space: nowrap; }
@@ -6124,7 +6124,17 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     }
     $("#monthLabel").textContent = MONTHS[state.m] + " " + state.y;
     var db = $("#dCust"), ch = $("#wTitle");
-    ch.textContent = { dash: "Dashboard", rep: "Reports", rec: "Recurring", rates: "Rates" }[state.view] || "Wallet";
+    var tt = { dash: "Dashboard", rep: "Reports", rec: "Recurring", rates: "Rates" }[state.view] || "Wallet";
+    if (ch.textContent !== tt) {
+      /* same silky easing as the tab bar: the old name drifts up and blurs out, the new one rises in */
+      var EZ = "cubic-bezier(.45, .05, .15, 1)", calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (ch._a) try { ch._a.cancel(); } catch (x) {}
+      if (calm || !ch.animate || !ch.textContent) ch.textContent = tt;
+      else {
+        ch._a = ch.animate([{ opacity: 1, transform: "translateY(0)", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-8px)", filter: "blur(5px)" }], { duration: 320, easing: EZ });
+        ch._a.onfinish = function () { ch.textContent = tt; ch._a = ch.animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(5px)" }, { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }], { duration: 520, easing: EZ }); };
+      }
+    }
     db.parentNode.parentNode.hidden = db.getAttribute("aria-pressed") !== "true";
     ch.setAttribute("aria-pressed", String(((state.view === "dash" || state.view === "rep") && db.getAttribute("aria-pressed") === "true") || (state.view === "rates" && rEdit)));
     if (!state.repInit) {
