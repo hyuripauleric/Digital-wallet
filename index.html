@@ -4964,7 +4964,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   function renderMarkets() {
     var rv = $("#ratesView"); rv.setAttribute("data-sub", mkSub);
     Array.prototype.forEach.call(rv.querySelectorAll(".mk-tabs button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mk") === mkSub ? "true" : "false"); }); applyRatesLayout();
-    if (mkSub === "currency" || mkSub === "calendar") { if (mkSub === "calendar") tcRender(); return; }
+    if (mkSub === "currency" || mkSub === "calendar") { if (mkSub === "calendar" && tc) tcRender(); return; }
     var names = { forex: "Forex", stocks: "Stocks" };
     $("#mkTitle").textContent = names[mkSub];
     var chips = mkSub === "stocks" ? [] : [["all", "All"], ["majors", "Majors"], ["metals", "Metals"], ["crypto", "Crypto"]];
