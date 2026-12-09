@@ -6125,14 +6125,16 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#monthLabel").textContent = MONTHS[state.m] + " " + state.y;
     var db = $("#dCust"), ch = $("#wTitle");
     var tt = { dash: "Dashboard", rep: "Reports", rec: "Recurring", rates: "Rates" }[state.view] || "Wallet";
-    if (ch.textContent !== tt) {
-      /* same silky easing as the tab bar: the old name drifts up and blurs out, the new one rises in */
-      var EZ = "cubic-bezier(.45, .05, .15, 1)", calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (ch._a) try { ch._a.cancel(); } catch (x) {}
-      if (calm || !ch.animate || !ch.textContent) ch.textContent = tt;
-      else {
-        ch._a = ch.animate([{ opacity: 1, transform: "translateY(0)", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-8px)", filter: "blur(5px)" }], { duration: 320, easing: EZ });
-        ch._a.onfinish = function () { ch.textContent = tt; ch._a = ch.animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(5px)" }, { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }], { duration: 520, easing: EZ }); };
+    if (ch.getAttribute("data-t") !== tt) {
+      /* same 1s easing as the tab bar and the page fade, and it starts the instant the tab changes: the old name blurs out while the new one rises in */
+      var EZ = "cubic-bezier(.45, .05, .15, 1)", calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, old = ch.getAttribute("data-t");
+      ch.setAttribute("data-t", tt); ch.textContent = ""; ch.style.position = "relative";
+      var nw = document.createElement("span"); nw.textContent = tt; ch.appendChild(nw);
+      if (old && !calm && nw.animate) {
+        var gh = document.createElement("span"); gh.textContent = old; gh.setAttribute("aria-hidden", "true"); gh.style.cssText = "position:absolute;left:0;top:4px;pointer-events:none;white-space:nowrap"; ch.appendChild(gh);
+        var ga = gh.animate([{ opacity: 1, transform: "translateY(0)", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-8px)", filter: "blur(5px)" }], { duration: 1000, easing: EZ, fill: "forwards" });
+        ga.onfinish = function () { if (gh.parentNode) gh.remove(); };
+        nw.style.display = "inline-block"; nw.animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(5px)" }, { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }], { duration: 1000, easing: EZ });
       }
     }
     db.parentNode.parentNode.hidden = db.getAttribute("aria-pressed") !== "true";
