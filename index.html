@@ -1519,6 +1519,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 /* Rates > Calendar split into widgets */
 .tcw .phead { gap: 10px; flex-wrap: wrap; }
 .tcw .phead h3 { margin: 0; }
+.tcw .phead h3::before, .tcw .phead h3::after { content: none; display: none; }
 .tcw .tc-status { margin: 0 0 2px; }
 .tcw .tc-pills { margin-top: 8px; }
 .tcw .tc-nav { margin: 0 0 14px; }
@@ -1529,6 +1530,17 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 .dp[data-pid="rcgoal"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3C/svg%3E"); }
 .dp[data-pid="rcstat"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v16a2 2 0 0 0 2 2h16'/%3E%3Cpath d='M18 17V9M13 17V5M8 17v-3'/%3C/svg%3E"); }
 @media (prefers-reduced-motion: reduce) { .tcdlg[open] { animation: none !important; } .tcw .tc-bar span { transition: none; } }
+/* calendar day popups: same size, pop-in and phone bottom sheet as the New transaction popup */
+.tcdlg { width: min(520px, calc(100% - 24px)); max-width: calc(100% - 24px); padding: 18px 20px 20px; border-radius: 22px; box-shadow: inset 0 1px 0 var(--edge), 0 30px 70px -20px rgba(0,0,0,.6); inset: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); max-height: calc(var(--vvh, 100dvh) - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
+.tcdlg[open] { animation: dlgin 0.16s ease-out; }
+.tcdlg .tc-head { position: sticky; top: -18px; z-index: 6; margin: -18px -20px 12px; padding: 14px 20px 10px; background: var(--surface); border-radius: 22px 22px 0 0; }
+@media (max-width: 699px) {
+  .tcdlg { inset: auto 0 var(--kb, 0px) 0; margin: 0 auto; width: 100%; max-width: 560px; height: auto; max-height: calc(var(--vvh, 100dvh) - env(safe-area-inset-top, 0px) - 12px); border-radius: 22px 22px 0 0; border-bottom: 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--sbar, 0px)); scroll-padding-bottom: 24px; will-change: transform; }
+  .tcdlg[open] { animation: sheetin 0.26s cubic-bezier(0.2, 0.85, 0.25, 1); }
+  .tcdlg .tc-head { padding-top: 22px; }
+  .tcdlg .tc-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--muted); opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) { .tcdlg[open] { animation: none !important; } }
 </style>
 <script>
 (function () {
@@ -7039,7 +7051,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       }
       d.addEventListener("touchstart", function (e) {
         mode = 0; if (!mq.matches || !d.open || e.touches.length !== 1) return;
-        var t = e.target; fromHead = !!(t.closest && t.closest(".dlghead") && !t.closest("button, input, select"));
+        var t = e.target; fromHead = !!(t.closest && t.closest(".dlghead, .tc-head") && !t.closest("button, input, select"));
         if (!fromHead && (d.scrollTop > 0 || (t.closest && t.closest("input, textarea, select")))) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dy = 0; mode = 1;
       }, { passive: true });
