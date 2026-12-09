@@ -1388,6 +1388,135 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 #themeSw .knob { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.6); }
 #themeSw[aria-checked="true"] .knob { box-shadow: inset 0 0 8px rgba(96, 140, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.6); }
 :root[data-theme="light"] #themeSw .knob { box-shadow: inset 0 1px 0 #fff, 0 2px 4px -1px rgba(15, 18, 17, 0.25); }
+
+/* ===== Rates > Calendar: trade journal (scoped to #calPane and its two popups) ===== */
+#calPane > .panel.tcp { padding: 22px 20px 20px; container-type: inline-size; container-name: tcp; }
+#calPane .tc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 16px; flex-wrap: wrap; }
+#calPane .tc-top h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+#calPane .tc-status { margin: 3px 0 0; min-height: 17px; color: var(--muted); font-size: 12px; }
+#calPane .tc-status.warn { color: var(--loss); }
+#calPane .tc-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+#calPane .tc-pill { display: inline-flex; align-items: baseline; gap: 7px; padding: 4px 11px; border: 1px solid var(--hair); border-radius: 999px; background: var(--glass-field); font-size: 12px; color: var(--muted); }
+#calPane .tc-pill b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+#calPane .tc-pill b.win { color: var(--win); } #calPane .tc-pill b.loss { color: var(--loss); }
+#calPane .tc-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#calPane .tc-btn, .tcdlg .tc-btn { min-height: 34px; padding: 0 14px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass-field); color: var(--ink); font-size: 13px; font-weight: 500; transition: border-color .15s, background-color .15s, transform .12s; }
+#calPane .tc-btn:hover, .tcdlg .tc-btn:hover { border-color: var(--accent); }
+#calPane .tc-btn:active, .tcdlg .tc-btn:active { transform: scale(.97); }
+#calPane .tc-btn.pri, .tcdlg .tc-btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+#calPane .tc-btn.ico { width: 34px; padding: 0; font-size: 18px; line-height: 1; }
+#calPane .tc-btn.sm, .tcdlg .tc-btn.sm { min-height: 30px; padding: 0 12px; font-size: 12.5px; }
+#calPane select.tc-sel { width: auto; max-width: 100%; min-height: 34px; padding: 0 26px 0 12px; border: 1px solid var(--glass-line); border-radius: 999px; background-color: var(--glass-field); font-size: 13px; }
+#calPane .tc-nav { display: flex; align-items: center; gap: 8px; margin: 18px 0 14px; flex-wrap: wrap; }
+#calPane .tc-nav h4 { margin: 0 4px; min-width: 8.5em; text-align: center; font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+#calPane .tc-goals { border: 1px solid var(--hair); border-radius: 16px; background: var(--glass-field); padding: 14px 16px; margin-bottom: 14px; }
+#calPane .tc-goals-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+#calPane .tc-goals-h h5 { margin: 0; font-size: 13px; font-weight: 600; }
+#calPane .tc-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; }
+#calPane .tc-meter { min-width: 0; }
+#calPane .tc-mtop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+#calPane .tc-mtop .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 600; }
+#calPane .tc-bar { height: 6px; margin: 8px 0 6px; border-radius: 99px; background: var(--hair); overflow: hidden; }
+#calPane .tc-bar span { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+#calPane .tc-bar.ok span { background: var(--win); } #calPane .tc-bar.over span { background: var(--loss); }
+#calPane .tc-msub { font-size: 12px; color: var(--muted); } #calPane .tc-msub.warn { color: var(--loss); }
+#calPane .tc-gform { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair); }
+#calPane .tc-gform[hidden] { display: none; }
+#calPane .tc-gform .full { grid-column: 1 / -1; }
+#calPane .tc-fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#calPane .tc-fld label, .tcdlg .tc-fld label { font-size: 11.5px; color: var(--muted); }
+#calPane .tc-in, .tcdlg .tc-in { width: 100%; min-height: 40px; padding: 6px 12px; border: 1px solid var(--glass-line); border-radius: 12px; background: var(--glass-field); color: var(--ink); font-size: 14px; }
+#calPane .tc-in:focus, .tcdlg .tc-in:focus { outline: 0; border-color: var(--accent); }
+#calPane .tc-err, .tcdlg .tc-err { margin: 0; min-height: 16px; color: var(--loss); font-size: 12.5px; }
+#calPane .tc-err:empty, .tcdlg .tc-err:empty { display: none; }
+#tcSym { text-transform: uppercase; }
+#calPane .tc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 18px; border: 1px solid var(--hair); border-radius: 16px; background: var(--glass-field); overflow: hidden; }
+#calPane .tc-st { min-width: 0; padding: 12px 14px; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); margin: 0 -1px -1px 0; }
+#calPane .tc-st dt { margin: 0 0 4px; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#calPane .tc-st dd { margin: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+#calPane .tc-st dd small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 11.5px; font-weight: 400; color: var(--muted); }
+#calPane .tc-st.hero dd { font-size: 22px; }
+#calPane .tc-st .win, #calPane .tc-st.win dd { color: var(--win); } #calPane .tc-st .loss { color: var(--loss); }
+#calPane .tc-dow, #calPane .tc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.15fr); gap: 5px; }
+#calPane .tc-dow { margin-bottom: 6px; }
+#calPane .tc-dow span { text-align: center; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#calPane .tc-cell { position: relative; min-width: 0; min-height: 66px; padding: 7px; border: 1px solid var(--hair); border-radius: 12px; background: var(--glass-field); color: var(--ink); text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; transition: border-color .15s, transform .12s, background-color .2s; }
+#calPane .tc-cell.blank { background: transparent; border-color: transparent; pointer-events: none; }
+#calPane .tc-cell.wk { background: transparent; border-style: dashed; justify-content: center; align-items: center; text-align: center; pointer-events: none; }
+#calPane .tc-cell.wk .wl { font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#calPane button.tc-cell:hover { border-color: var(--accent); }
+#calPane button.tc-cell:active { transform: scale(.96); }
+#calPane button.tc-cell.up { background: color-mix(in srgb, var(--win) calc(var(--i, .4) * 34%), transparent); }
+#calPane button.tc-cell.down { background: color-mix(in srgb, var(--loss) calc(var(--i, .4) * 34%), transparent); }
+#calPane button.tc-cell.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#calPane .tc-cell .d { font-size: 12px; font-weight: 500; color: var(--muted); }
+#calPane .tc-cell.today .d { align-self: flex-start; padding: 0 7px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+#calPane .tc-cell.wkend .d { opacity: .75; }
+#calPane .tc-cell .p { display: block; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; text-align: right; overflow: hidden; text-overflow: ellipsis; }
+#calPane .tc-cell .p .c { display: none; }
+#calPane .tc-cell .n { display: block; font-size: 10.5px; color: var(--muted); text-align: right; }
+#calPane .tc-cell .p.win { color: var(--win); } #calPane .tc-cell .p.loss { color: var(--loss); }
+#calPane .tc-cell .flag { position: absolute; top: 5px; right: 7px; color: var(--loss); font-weight: 800; font-size: 13px; }
+#calPane .tc-legend { margin: 12px 2px 0; font-size: 12px; color: var(--muted); }
+@container tcp (max-width: 640px) {
+  #calPane .tc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #calPane .tc-meters { grid-template-columns: minmax(0, 1fr); }
+  #calPane .tc-cell { min-height: 54px; padding: 5px; border-radius: 10px; }
+  #calPane .tc-cell .p { font-size: 10.5px; }
+  #calPane .tc-cell .p .x { display: none; } #calPane .tc-cell .p .c { display: inline; }
+  #calPane .tc-cell .n { display: none; }
+  #calPane .tc-dow, #calPane .tc-grid { gap: 3px; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.05fr); }
+  #calPane .tc-nav h4 { flex: 1; min-width: 0; font-size: 17px; }
+}
+
+/* popups: a quiet card on desktop, a bottom sheet on a phone */
+.tcdlg { box-sizing: border-box; position: fixed; inset: 0; margin: auto; height: fit-content; width: min(400px, calc(100% - 24px)); max-width: calc(100% - 24px); max-height: calc(100dvh - 24px); padding: 20px 20px 22px; border: 1px solid var(--glass-line); border-radius: 26px; color: var(--ink); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015)), var(--surface); box-shadow: inset 0 1px 0 var(--edge), 0 30px 70px -20px rgba(0,0,0,.6); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.tcdlg::backdrop { background: rgba(5,10,9,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tcdlg[open] { animation: tcin .2s cubic-bezier(.2,.85,.25,1); }
+@keyframes tcin { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.tcdlg .tc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.tcdlg .tc-head .dow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tcdlg .tc-head h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -.015em; }
+.tcdlg .tc-head .net { margin-top: 3px; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.tcdlg .tc-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 99px; background: var(--hover); color: var(--muted); font-size: 14px; }
+.tcdlg .tc-x:hover { color: var(--ink); }
+.tcdlg .tc-log { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; }
+.tcdlg .tc-log li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--hair); }
+.tcdlg .tc-log li:first-child { border-top: 0; }
+.tcdlg .tc-log li.editing { background: var(--hover); margin: 0 -8px; padding: 9px 8px; border-radius: 10px; border-color: transparent; }
+.tcdlg .tc-log .sym { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.tcdlg .tc-log .sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.tcdlg .tc-log .amt { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 600; }
+.tcdlg .tc-log .amt small { display: block; font-family: var(--font-body); font-size: 11px; font-weight: 400; color: var(--muted); }
+.tcdlg .win { color: var(--win); } .tcdlg .loss { color: var(--loss); }
+.tcdlg .tc-log .rowb { display: flex; gap: 2px; }
+.tcdlg .tc-log .rowb button { min-width: 30px; min-height: 30px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 12px; }
+.tcdlg .tc-log .rowb button:hover { background: var(--hover); color: var(--ink); }
+.tcdlg .tc-log .rowb button.arm { color: var(--loss); }
+.tcdlg .tc-log .none { grid-column: 1 / -1; color: var(--muted); font-size: 13px; padding: 2px 0 4px; }
+.tcdlg form { display: flex; flex-direction: column; gap: 12px; border-top: 0; padding-top: 0; }
+.tcdlg .tc-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--hair); border-radius: 999px; background: var(--glass-field); }
+.tcdlg .tc-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.tcdlg .tc-seg label { min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .18s, color .18s; }
+.tcdlg .tc-seg input:checked + label.w { background: color-mix(in srgb, var(--win) 22%, transparent); color: var(--win); }
+.tcdlg .tc-seg input:checked + label.l { background: color-mix(in srgb, var(--loss) 22%, transparent); color: var(--loss); }
+.tcdlg .tc-seg input:checked + label.a { background: var(--hover); color: var(--ink); }
+.tcdlg .tc-seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tcdlg .tc-amt { min-height: 60px; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 600; letter-spacing: -.01em; border-radius: 16px; }
+.tcdlg .tc-amt::placeholder { color: var(--muted); opacity: .45; }
+.tcdlg .tc-hint { margin: -6px 0 0; text-align: center; font-size: 11.5px; color: var(--muted); min-height: 15px; }
+.tcdlg .tc-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tcdlg .tc-fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tcdlg .tc-go { min-height: 46px; font-size: 15px; }
+.tcdlg .tc-foot { display: flex; gap: 8px; }
+.tcdlg .tc-foot .tc-btn { flex: 1; }
+.tcdlg .tc-foot .tc-btn[hidden] { display: none; }
+@media (max-width: 560px) {
+  .tcdlg { inset: auto 0 var(--kb, 0px) 0; margin: 0 auto; width: 100%; max-width: 560px; border-radius: 26px 26px 0 0; border-bottom: 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); max-height: calc(var(--vvh, 100dvh) - env(safe-area-inset-top, 0px) - 12px); }
+  .tcdlg[open] { animation: tcsheet .26s cubic-bezier(.2,.85,.25,1); }
+  @keyframes tcsheet { from { transform: translateY(100%); } to { transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .tcdlg[open] { animation: none !important; } #calPane .tc-bar span { transition: none; } }
 </style>
 <script>
 (function () {
@@ -1593,7 +1722,42 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <p class="legend mk-fine">Every month locks automatically at its closing rate as soon as it ends, even months with no transactions, and then stays put. The open month follows the live rate, refreshed every 10 minutes while the page is open. Type over a rate to override it; unlock a month to edit its rates.</p>
     </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
     <div class="dp" id="calPane" data-pid="rcal"><div class="dh">⠿ Calendar</div>
-    <section class="panel" aria-label="Trading calendar"><div class="mk-top"><h3>Trading calendar</h3></div><p class="empty">Your trading journey calendar will appear here.</p></section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+    <section class="panel tcp" id="tcRoot" aria-label="Trade calendar">
+      <div class="tc-top">
+        <div>
+          <h3>Trade Calendar</h3>
+          <p class="tc-status" id="tcStatus" role="status">Saved in this browser only.</p>
+          <div class="tc-pills" id="tcPills" aria-label="Snapshot"></div>
+        </div>
+        <div class="tc-acts">
+          <button type="button" class="tc-btn pri" id="tcAddTrade">+ Trade</button>
+          <button type="button" class="tc-btn" id="tcAddCap">+ Capital</button>
+          <label class="sr" for="tcCur">Display currency</label>
+          <select id="tcCur" class="tc-sel"></select>
+        </div>
+      </div>
+      <nav class="tc-nav" aria-label="Month">
+        <button type="button" class="tc-btn ico" id="tcPrev" aria-label="Previous month">‹</button>
+        <h4 id="tcMonth" aria-live="polite"></h4>
+        <button type="button" class="tc-btn ico" id="tcNext" aria-label="Next month">›</button>
+        <button type="button" class="tc-btn" id="tcToday">Today</button>
+      </nav>
+      <section class="tc-goals" aria-label="Targets">
+        <div class="tc-goals-h"><h5>Targets</h5><button type="button" class="tc-btn sm" id="tcGEdit" aria-expanded="false" aria-controls="tcGForm">Set targets</button></div>
+        <div class="tc-meters" id="tcMeters"></div>
+        <form class="tc-gform" id="tcGForm" hidden novalidate>
+          <div class="tc-fld"><label for="tcGGoal">Monthly profit goal</label><input class="tc-in" type="text" id="tcGGoal" inputmode="decimal" placeholder="e.g. 1000 (blank = none)" autocomplete="off"></div>
+          <div class="tc-fld"><label for="tcGLimit">Daily loss limit</label><input class="tc-in" type="text" id="tcGLimit" inputmode="decimal" placeholder="e.g. 500 (blank = none)" autocomplete="off"></div>
+          <p class="tc-msub full" id="tcGHint" style="margin:0"></p>
+          <p class="tc-err full" id="tcGErr" role="alert"></p>
+          <div class="full" style="display:flex;gap:8px"><button type="submit" class="tc-btn pri sm">Save targets</button><button type="button" class="tc-btn sm" id="tcGCancel">Cancel</button></div>
+        </form>
+      </section>
+      <dl class="tc-stats" id="tcStats" aria-label="Month summary"></dl>
+      <div class="tc-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Week</span></div>
+      <div class="tc-grid" id="tcGrid"></div>
+      <p class="tc-legend">Tap a day to log a win or a loss. Each day shows net profit or loss and the number of trades. Darker color means a bigger result for the month.<span id="tcLimitLegend"></span></p>
+    </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
     </div>
     <p class="empty" id="rEmpty" hidden>This panel is hidden. Choose Customize layout to bring it back.</p>
   </div>
@@ -1956,6 +2120,52 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <p class="err" id="catErr" role="alert"></p>
       <p class="status" id="catMsg" role="status"></p>
     </div>
+  </dialog>
+
+  <dialog id="tcDlg" class="tcdlg" aria-labelledby="tcDlgT">
+    <div class="tc-head">
+      <div><div class="dow" id="tcDlgDow"></div><h3 id="tcDlgT"></h3><div class="net" id="tcDlgNet"></div></div>
+      <button type="button" class="tc-x" id="tcDlgX" aria-label="Close">✕</button>
+    </div>
+    <ul class="tc-log" id="tcLog"></ul>
+    <form id="tcForm" novalidate>
+      <div class="tc-seg" role="radiogroup" aria-label="Result">
+        <input type="radio" name="tcside" id="tcWin" value="win" checked><label class="w" for="tcWin">Win</label>
+        <input type="radio" name="tcside" id="tcLoss" value="loss"><label class="l" for="tcLoss">Loss</label>
+      </div>
+      <input class="tc-in tc-amt" type="text" id="tcAmt" inputmode="decimal" enterkeyhint="done" placeholder="0.00" autocomplete="off" aria-label="Amount">
+      <p class="tc-hint" id="tcHint"></p>
+      <div class="tc-row2">
+        <div class="tc-fld"><label for="tcSym">Pair or ticker</label><input class="tc-in" type="text" id="tcSym" maxlength="24" placeholder="EURUSD" autocomplete="off" autocapitalize="characters"></div>
+        <div class="tc-fld"><label for="tcFee">Fees (optional)</label><input class="tc-in" type="text" id="tcFee" inputmode="decimal" enterkeyhint="done" placeholder="0.00" autocomplete="off"></div>
+      </div>
+      <div class="tc-fld"><label for="tcNote">Note (optional)</label><input class="tc-in" type="text" id="tcNote" maxlength="140" placeholder="Setup, mistake, lesson" autocomplete="off"></div>
+      <div class="tc-fld" id="tcDateRow" hidden><label for="tcDate">Date</label><input class="tc-in" type="date" id="tcDate"></div>
+      <p class="tc-err" id="tcErr" role="alert"></p>
+      <div class="tc-foot"><button type="button" class="tc-btn" id="tcCancel" hidden>Cancel</button><button type="submit" class="tc-btn pri tc-go" id="tcSave">Add trade</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="tcCapDlg" class="tcdlg" aria-labelledby="tcCapT">
+    <div class="tc-head">
+      <div><div class="dow">Capital</div><h3 id="tcCapT">Add capital</h3><div class="net" id="tcCapNet"></div></div>
+      <button type="button" class="tc-x" id="tcCapX" aria-label="Close">✕</button>
+    </div>
+    <form id="tcCapForm" novalidate>
+      <div class="tc-seg" role="radiogroup" aria-label="Type">
+        <input type="radio" name="tccap" id="tcDep" value="dep" checked><label class="a" for="tcDep">Deposit</label>
+        <input type="radio" name="tccap" id="tcWd" value="wd"><label class="a" for="tcWd">Withdrawal</label>
+      </div>
+      <input class="tc-in tc-amt" type="text" id="tcCAmt" inputmode="decimal" enterkeyhint="done" placeholder="0.00" autocomplete="off" aria-label="Amount">
+      <p class="tc-hint" id="tcCHint"></p>
+      <div class="tc-row2">
+        <div class="tc-fld"><label for="tcCDate">Date</label><input class="tc-in" type="date" id="tcCDate"></div>
+        <div class="tc-fld"><label for="tcCNote">Note (optional)</label><input class="tc-in" type="text" id="tcCNote" maxlength="140" placeholder="Top-up, payout" autocomplete="off"></div>
+      </div>
+      <p class="tc-err" id="tcCErr" role="alert"></p>
+      <div class="tc-foot"><button type="button" class="tc-btn" id="tcCCancel" hidden>Cancel</button><button type="submit" class="tc-btn pri tc-go" id="tcCSave">Add record</button></div>
+    </form>
+    <ul class="tc-log" id="tcCLog" style="margin:16px 0 0"></ul>
   </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -4613,7 +4823,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   /* ===== Rates ===== */
   var rateNote = "";
   var pcol = null, prefsReady = false;
-  function syncPrefs() { if (pcol) try { pcol.doc("main").set({ budget: state.budget, rates: state.rates, locks: state.locks, rsrc: state.rsrc, eom: state.eom, budgets: RAW.budgets, cats: state.cats, dlayout: state.dl, rlayout: state.rl, clayout: state.cl }); } catch (e) {} }
+  function syncPrefs() { if (pcol) try { pcol.doc("main").set({ budget: state.budget, rates: state.rates, locks: state.locks, rsrc: state.rsrc, eom: state.eom, budgets: RAW.budgets, cats: state.cats, dlayout: state.dl, rlayout: state.rl, clayout: state.cl, tcg: (tc && tc.goals) || {}, tcc: (tc && tc.cur) || "PHP" }); } catch (e) {} }
   function saveLocks() { try { localStorage.setItem("wl-locks", JSON.stringify(state.locks)); } catch (e) {} syncPrefs(); }
   /* r = last live rate captured in that month; prov = no capture exists, so keep a provisional lock that is replaced by the official month-end rate */
   function mkLock(r, prov) {
@@ -4724,7 +4934,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   function renderMarkets() {
     var rv = $("#ratesView"); rv.setAttribute("data-sub", mkSub);
     Array.prototype.forEach.call(rv.querySelectorAll(".mk-tabs button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mk") === mkSub ? "true" : "false"); }); applyRatesLayout();
-    if (mkSub === "currency" || mkSub === "calendar") return;
+    if (mkSub === "currency" || mkSub === "calendar") { if (mkSub === "calendar") tcRender(); return; }
     var names = { forex: "Forex", stocks: "Stocks" };
     $("#mkTitle").textContent = names[mkSub];
     var chips = mkSub === "stocks" ? [] : [["all", "All"], ["majors", "Majors"], ["metals", "Metals"], ["crypto", "Crypto"]];
@@ -6147,7 +6357,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     renderHeader(days);
     if (state.view === "dash" || state.view === "rep") { renderDash(); renderReport(); renderBudget(days); }
     else if (state.view === "rec") renderRecList();
-    else { renderRates(); applyRatesLayout(); }
+    else { renderRates(); applyRatesLayout(); if (mkSub === "calendar") tcRender(); }
     runRecurring();
   }
   function showView(v) {
@@ -6203,12 +6413,390 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     return function () { if (state.view !== "rep" && state.view !== "dash") return; if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(tm); tm = setTimeout(render, 150); };
   })());
 
+  /* ===== Trade Calendar (Rates > Calendar) =====
+     Trades and capital are logged in USD and shown in the calendar's own currency at each month's closing rate from the Rates tab (locked month, else the live rate). */
+  var TC_BASE = "USD";
+  var tc = { y: now.getFullYear(), m: now.getMonth(), sel: todayStr, trades: [], cap: [], goals: { goal: 0, limit: 0 }, cur: "PHP", tcol: null, ccol: null, gOpen: false, editId: null, cEditId: null, remote: false };
+  var TC_KINDS = { t: { list: "trades", col: "tcol", key: "wl-tc-trades", pre: "t" }, c: { list: "cap", col: "ccol", key: "wl-tc-cap", pre: "c" } };
+  function tcSetGoals(o) { var g = Number(o && o.goal), l = Number(o && o.limit); tc.goals = { goal: isFinite(g) && g > 0 ? g : 0, limit: isFinite(l) && l > 0 ? l : 0 }; }
+  try { var tcCs = localStorage.getItem("wl-tc-cur"); if (tcCs && CUR[tcCs]) tc.cur = tcCs; } catch (e) {}
+  try { tcSetGoals(JSON.parse(localStorage.getItem("wl-tc-goals"))); } catch (e) {}
+
+  function tcValid(t) { return !!t && typeof t.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && typeof t.amount === "number" && isFinite(t.amount); }
+  function tcM(n, signed) { return money(n, tc.cur, signed); }
+  function tcConv(n, date) { return conv(n, TC_BASE, tc.cur, date); }
+  function tcLabel(c) { return c + " (" + CUR[c].sym + ")"; }
+  function tcNum(n) { var dec = CUR[tc.cur].dec, p = Math.pow(10, dec), r = Math.round(Math.abs(n) * p) / p; return (n < 0 && r > 0 ? "\u2212" : n > 0 && r > 0 ? "+" : "") + r.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function tcCompact(n) {
+    var a = Math.abs(n), s;
+    if (a >= 1e6) s = (a / 1e6).toFixed(1).replace(/\.0$/, "") + "M"; else if (a >= 1e4) s = Math.round(a / 1e3) + "k"; else if (a >= 1e3) s = (a / 1e3).toFixed(1).replace(/\.0$/, "") + "k"; else if (a >= 100) s = String(Math.round(a)); else s = a.toFixed(1).replace(/\.0$/, "");
+    return (n < 0 ? "\u2212" : n > 0 ? "+" : "") + s;
+  }
+  /* converted copy of a trade or capital record: gross, fee and net (gross minus fee) at that month's rate; baseNet stays in USD */
+  function tcCT(x) {
+    var fee = Number(x.fee) > 0 ? Number(x.fee) : 0, c = Object.assign({}, x);
+    c.gross = tcConv(x.amount, x.date); c.fee = tcConv(fee, x.date); c.baseNet = x.amount - fee; c.amount = tcConv(x.amount - fee, x.date);
+    return c;
+  }
+  function tcDays() {
+    var map = {};
+    tc.trades.forEach(function (t) {
+      if (!tcValid(t)) return;
+      var d = map[t.date] || (map[t.date] = { net: 0, n: 0, list: [] }), c = tcCT(t);
+      d.net += c.amount; d.n += 1; d.list.push(c);
+    });
+    return map;
+  }
+  function tcCapBefore(d) { var s = 0; tc.cap.forEach(function (c) { if (tcValid(c) && c.date < d) s += tcCT(c).amount; }); return round2(s); }
+  function tcCapAll() { var s = 0; tc.cap.forEach(function (c) { if (tcValid(c)) s += tcCT(c).amount; }); return round2(s); }
+  function tcStatus(msg, warn) { var el = $("#tcStatus"); if (!el) return; el.textContent = msg; el.className = "tc-status" + (warn ? " warn" : ""); }
+  function tcGoalFor(mk) { return tc.goals.goal > 0 ? conv(tc.goals.goal, TC_BASE, tc.cur, mk + "-01") : 0; }
+  function tcLimitFor(mk) { return tc.goals.limit > 0 ? conv(tc.goals.limit, TC_BASE, tc.cur, mk + "-01") : 0; }
+  function tcBreach(net, mk) { var l = tcLimitFor(mk); return l > 0 && round2(net) <= -round2(l); }
+  function tcShort(s) { var p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+
+  /* amounts may be typed as sums, e.g. 12.5+7 */
+  function tcEval(str) {
+    var t = String(str == null ? "" : str).replace(/[×xX]/g, "*").replace(/÷/g, "/").replace(/[−–]/g, "-").replace(/[,\s]/g, "");
+    if (!t || /[^0-9.+\-*\/()]/.test(t)) return NaN;
+    var i = 0;
+    function peek() { return t.charAt(i); }
+    function expr() { var v = term(); while (peek() === "+" || peek() === "-") { var o = t.charAt(i++), r = term(); v = o === "+" ? v + r : v - r; } return v; }
+    function term() { var v = factor(); while (peek() === "*" || peek() === "/") { var o = t.charAt(i++), r = factor(); v = o === "*" ? v * r : v / r; } return v; }
+    function factor() {
+      var c = peek();
+      if (c === "+") { i++; return factor(); }
+      if (c === "-") { i++; return -factor(); }
+      if (c === "(") { i++; var v = expr(); if (peek() !== ")") return NaN; i++; return v; }
+      var m = /^\d*\.?\d+|^\d+\.?/.exec(t.slice(i));
+      if (!m) return NaN;
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    var res = expr();
+    return i === t.length && isFinite(res) ? res : NaN;
+  }
+
+  /* ----- storage: the account database when signed in, this browser otherwise ----- */
+  function tcPersist(k) { try { localStorage.setItem(TC_KINDS[k].key, JSON.stringify(tc[TC_KINDS[k].list])); } catch (e) {} }
+  function tcFail(e, what) { tcStatus("Could not " + what + " (" + ((e && e.code) || "error") + "). Try again.", true); return false; }
+  function tcAdd(k, rec) {
+    var K = TC_KINDS[k], col = tc[K.col];
+    if (col) return col.add(rec).then(function () { return true; }).catch(function (e) { return tcFail(e, "save that"); });
+    rec.id = K.pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    tc[K.list].push(rec); tcPersist(k); tcRender();
+    return Promise.resolve(true);
+  }
+  function tcUpdate(k, id, fields) {
+    var K = TC_KINDS[k], col = tc[K.col];
+    if (col) return Promise.resolve().then(function () { return col.doc(id).update(fields); }).then(function () { return true; }).catch(function (e) { return tcFail(e, "save that change"); });
+    tc[K.list] = tc[K.list].map(function (x) { return x.id === id ? Object.assign({}, x, fields) : x; });
+    tcPersist(k); tcRender();
+    return Promise.resolve(true);
+  }
+  function tcRemove(k, id) {
+    var K = TC_KINDS[k], col = tc[K.col];
+    if (col) { col.doc(id).delete().catch(function (e) { tcFail(e, "delete that"); }); return; }
+    tc[K.list] = tc[K.list].filter(function (x) { return x.id !== id; });
+    tcPersist(k); tcRender();
+  }
+  function tcLoadLocal() {
+    try { var a = JSON.parse(localStorage.getItem("wl-tc-trades")); if (Array.isArray(a)) tc.trades = a.filter(tcValid); } catch (e) {}
+    try { var b = JSON.parse(localStorage.getItem("wl-tc-cap")); if (Array.isArray(b)) tc.cap = b.filter(tcValid); } catch (e) {}
+    tcStatus("Saved in this browser only.");
+  }
+  function tcAttach(base) {
+    tc.tcol = base.collection("trades"); tc.ccol = base.collection("tradecap"); tc.remote = true;
+    tcStatus("Private to you and saved to your account.");
+    tc.ccol.onSnapshot(function (snap) { tc.cap = snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o; }).filter(tcValid); tcRender(); }, function () {});
+    tc.tcol.onSnapshot(function (snap) { tc.trades = snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o; }).filter(tcValid); tcRender(); },
+      function (e) { tcStatus("Live sync stopped (" + ((e && e.code) || "error") + "). Reload the page to reconnect.", true); });
+  }
+
+  /* ----- the calendar itself ----- */
+  function tcPills(days) {
+    var cap = tcCapAll(), pl = 0, today = 0, has = false;
+    Object.keys(days).forEach(function (k) { pl += days[k].net; if (k === todayStr) { today = days[k].net; has = true; } });
+    pl = round2(pl); today = round2(today);
+    $("#tcPills").innerHTML = '<span class="tc-pill">Capital <b>' + esc(tcM(cap)) + '</b></span><span class="tc-pill">Balance <b>' + esc(tcM(round2(cap + pl))) + '</b></span><span class="tc-pill">Today <b class="' + (has ? cls(today) : "") + '">' + (has ? esc(tcM(today, true)) : "–") + "</b></span>";
+  }
+  function tcStats(days) {
+    var prefix = tc.y + "-" + pad(tc.m + 1) + "-";
+    var mt = tc.trades.filter(function (t) { return tcValid(t) && t.date.indexOf(prefix) === 0; }).map(tcCT);
+    var wins = mt.filter(function (t) { return t.amount > 0; }), losses = mt.filter(function (t) { return t.amount < 0; });
+    var gw = wins.reduce(function (a, t) { return a + t.amount; }, 0), gl = Math.abs(losses.reduce(function (a, t) { return a + t.amount; }, 0)), net = gw - gl;
+    var decided = wins.length + losses.length, rate = decided ? Math.round(wins.length / decided * 100) + "%" : "–";
+    var avgW = wins.length ? gw / wins.length : null, avgL = losses.length ? gl / losses.length : null;
+    var pf = gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? "∞" : "–";
+    var md = Object.keys(days).filter(function (k) { return k.indexOf(prefix) === 0; }).map(function (k) { return { d: k, net: days[k].net }; });
+    var best = md.length ? md.reduce(function (a, b) { return b.net > a.net ? b : a; }) : null, worst = md.length ? md.reduce(function (a, b) { return b.net < a.net ? b : a; }) : null;
+    var green = md.filter(function (x) { return x.net > 0; }).length, red = md.filter(function (x) { return x.net < 0; }).length;
+    var allNet = 0; Object.keys(days).forEach(function (k) { allNet += days[k].net; });
+    var nm = new Date(tc.y, tc.m + 1, 1), capEnd = tcCapBefore(ds(nm.getFullYear(), nm.getMonth(), 1)), capStart = tcCapBefore(prefix + "01");
+    var fees = mt.reduce(function (a, t) { return a + (t.fee || 0); }, 0), gross = mt.reduce(function (a, t) { return a + t.gross; }, 0);
+    var h = "";
+    h += '<div class="tc-st hero"><dt>Net P&amp;L</dt><dd class="' + cls(net) + '">' + (mt.length ? esc(tcM(net, true)) : "–") + "<small>All time " + esc(tcM(allNet, true)) + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Capital</dt><dd>' + esc(tcM(capEnd)) + "<small>month opened at " + esc(tcM(capStart)) + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Win rate</dt><dd>' + rate + "<small>" + wins.length + (wins.length === 1 ? " win" : " wins") + " · " + losses.length + (losses.length === 1 ? " loss" : " losses") + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Avg win / loss</dt><dd><span class="win">' + (avgW === null ? "–" : esc(tcM(avgW))) + "</span><small>" + (avgL === null ? "no losses" : "avg loss " + esc(tcM(avgL))) + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Profit factor</dt><dd>' + pf + "<small>" + green + " green · " + red + " red days</small></dd></div>";
+    h += '<div class="tc-st"><dt>Best day</dt><dd class="' + (best ? cls(best.net) : "") + '">' + (best ? esc(tcM(best.net, true)) : "–") + "<small>" + (best ? esc(tcShort(best.d)) : "") + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Worst day</dt><dd class="' + (worst ? cls(worst.net) : "") + '">' + (worst ? esc(tcM(worst.net, true)) : "–") + "<small>" + (worst ? esc(tcShort(worst.d)) : "") + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Fees paid</dt><dd>' + (fees > 0 ? esc(tcM(fees)) : "–") + "<small>" + (fees > 0 ? "gross before fees " + esc(tcM(gross, true)) : "no fees logged") + "</small></dd></div>";
+    $("#tcStats").innerHTML = h;
+  }
+  function tcGrid(days) {
+    var first = new Date(tc.y, tc.m, 1), lead = (first.getDay() + 6) % 7, dim = new Date(tc.y, tc.m + 1, 0).getDate(), weeks = Math.ceil((lead + dim) / 7);
+    var mk = tc.y + "-" + pad(tc.m + 1), prefix = mk + "-", maxAbs = 0, html = "";
+    $("#tcLimitLegend").textContent = tc.goals.limit > 0 ? " A red ! marks a day that reached your daily loss limit." : "";
+    for (var d = 1; d <= dim; d++) { var r0 = days[prefix + pad(d)]; if (r0) maxAbs = Math.max(maxAbs, Math.abs(r0.net)); }
+    for (var w = 0; w < weeks; w++) {
+      var wnet = 0, wn = 0;
+      for (var c = 0; c < 7; c++) {
+        var day = w * 7 + c - lead + 1;
+        if (day < 1 || day > dim) { html += '<div class="tc-cell blank" aria-hidden="true"></div>'; continue; }
+        var key = prefix + pad(day), rec = days[key], classes = "tc-cell" + (c > 4 ? " wkend" : "") + (key === todayStr ? " today" : "") + (key === tc.sel ? " sel" : "");
+        var style = "", flag = "", label = day + " " + MONTHS[tc.m], body = '<span class="d">' + day + "</span>";
+        if (rec) {
+          wnet += rec.net; wn += rec.n;
+          classes += rec.net > 0 ? " up" : rec.net < 0 ? " down" : "";
+          if (tcBreach(rec.net, mk)) { flag = '<span class="flag" aria-hidden="true">!</span>'; }
+          style = ' style="--i:' + (maxAbs ? (0.25 + 0.75 * Math.abs(rec.net) / maxAbs).toFixed(2) : 0.25) + '"';
+          body += '<span><span class="p ' + cls(rec.net) + '" title="' + esc(tcNum(rec.net)) + '"><span class="x">' + esc(tcNum(rec.net)) + '</span><span class="c">' + esc(tcCompact(rec.net)) + '</span></span><span class="n">' + rec.n + (rec.n === 1 ? " trade" : " trades") + "</span></span>";
+          label += ", net " + tcM(rec.net, true) + ", " + rec.n + (rec.n === 1 ? " trade" : " trades") + (flag ? ", reached the daily loss limit" : "");
+        } else label += ", no trades";
+        html += '<button type="button" class="' + classes + '"' + style + ' data-tcd="' + key + '" aria-label="' + esc(label) + '">' + body + flag + "</button>";
+      }
+      html += '<div class="tc-cell wk"><span class="wl">Wk ' + (w + 1) + "</span>" + (wn ? '<span class="p ' + cls(wnet) + '"><span class="x">' + esc(tcNum(wnet)) + '</span><span class="c">' + esc(tcCompact(wnet)) + "</span></span>" : '<span class="n">–</span>') + "</div>";
+    }
+    $("#tcGrid").innerHTML = html;
+  }
+  function tcMeter(label, val, p, kind, sub, warn) {
+    return '<div class="tc-meter"><div class="tc-mtop"><span>' + esc(label) + '</span><span class="v">' + esc(val) + '</span></div><div class="tc-bar ' + kind + '" role="progressbar" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, Math.round(p)) + '"><span style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></span></div><div class="tc-msub' + (warn ? " warn" : "") + '">' + esc(sub) + "</div></div>";
+  }
+  function tcGoalsRender(days) {
+    var mk = tc.y + "-" + pad(tc.m + 1), prefix = mk + "-", net = 0, breaches = 0;
+    Object.keys(days).forEach(function (k) { if (k.indexOf(prefix) !== 0) return; net += days[k].net; if (tcBreach(days[k].net, mk)) breaches++; });
+    net = round2(net);
+    var goal = tcGoalFor(mk), limit = tcLimitFor(mk), h = "";
+    if (goal > 0) {
+      var gp = net > 0 ? net / goal * 100 : 0, hit = net >= goal;
+      h += tcMeter("Monthly goal · " + MONTHS[tc.m], tcM(net, true) + " of " + tcM(goal), gp, hit ? "ok" : "", hit ? "Goal reached" + (net > goal ? ", " + tcM(net - goal) + " over" : "") : Math.round(gp) + "% · " + tcM(goal - net) + " to go");
+    } else h += tcMeter("Monthly goal", "Not set", 0, "", "Set a profit target to track your month.");
+    if (limit > 0) {
+      var rec = days[tc.sel], dn = rec ? rec.net : 0, loss = dn < 0 ? -dn : 0, lp = loss / limit * 100, over = tcBreach(dn, mk);
+      h += tcMeter("Daily loss limit · " + (tc.sel === todayStr ? "Today" : tcShort(tc.sel)), tcM(loss) + " lost of " + tcM(limit), lp, over ? "over" : "", (over ? "Limit reached" : tcM(limit - loss) + " left") + (breaches ? " · " + breaches + (breaches === 1 ? " day" : " days") + " at limit this month" : ""), lp >= 75);
+    } else h += tcMeter("Daily loss limit", "Not set", 0, "", "Days that reach it get a red ! on the calendar.");
+    $("#tcMeters").innerHTML = h;
+    var any = tc.goals.goal > 0 || tc.goals.limit > 0;
+    $("#tcGEdit").textContent = tc.gOpen ? "Close" : any ? "Edit targets" : "Set targets";
+    $("#tcGEdit").setAttribute("aria-expanded", String(tc.gOpen));
+    $("#tcGForm").hidden = !tc.gOpen;
+    $("#tcGHint").textContent = tc.cur !== TC_BASE ? "Enter amounts in " + tcLabel(TC_BASE) + ". They show in " + tcLabel(tc.cur) + " at each month's rate." : "";
+  }
+  function tcRender() {
+    if (!$("#tcRoot")) return;
+    var sel = $("#tcCur");
+    if (!sel.options.length) sel.innerHTML = CODES.map(function (k) { return '<option value="' + k + '">' + esc(CUR[k].sym + " " + CUR[k].name) + "</option>"; }).join("");
+    sel.value = tc.cur;
+    $("#tcMonth").textContent = MONTHS[tc.m] + " " + tc.y;
+    var days = tcDays();
+    tcPills(days); tcStats(days); tcGrid(days); tcGoalsRender(days);
+    if ($("#tcDlg").open) tcRenderDay();
+    if ($("#tcCapDlg").open) tcRenderCap();
+  }
+  function tcShiftMonth(delta) {
+    var d = new Date(tc.y, tc.m + delta, 1); tc.y = d.getFullYear(); tc.m = d.getMonth();
+    var prefix = tc.y + "-" + pad(tc.m + 1) + "-";
+    if (tc.sel.indexOf(prefix) !== 0) tc.sel = todayStr.indexOf(prefix) === 0 ? todayStr : prefix + "01";
+    tcRender();
+  }
+
+  /* ----- day popup: tap a date, log a win or a loss ----- */
+  var tcArm = null;
+  function tcRenderDay() {
+    var p = tc.sel.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2]), rec = tcDays()[tc.sel];
+    var list = rec ? rec.list.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }) : [];
+    $("#tcDlgDow").textContent = d.toLocaleDateString(undefined, { weekday: "long" });
+    $("#tcDlgT").textContent = d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    $("#tcDlgNet").innerHTML = rec ? list.length + (list.length === 1 ? " trade" : " trades") + ' · net <span class="' + cls(rec.net) + '">' + esc(tcM(rec.net, true)) + "</span>" : "No trades yet";
+    $("#tcLog").innerHTML = list.length ? list.map(function (t) {
+      var sub = [t.fee > 0 ? "fee " + tcM(t.fee) : "", t.note || ""].filter(Boolean).join(" · ");
+      return '<li class="' + (t.id === tc.editId ? "editing" : "") + '"><div><div class="sym">' + esc(t.symbol || (t.amount > 0 ? "Win" : "Loss")) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + '</div><span class="amt ' + cls(t.amount) + '">' + esc(tcM(t.amount, true)) + (tc.cur !== TC_BASE ? "<small>" + esc(money(t.baseNet, TC_BASE, true)) + "</small>" : "") + '</span><span class="rowb"><button type="button" data-tced="' + esc(t.id) + '" aria-label="Edit trade">Edit</button><button type="button" data-tcdel="' + esc(t.id) + '" aria-label="Delete trade">✕</button></span></li>';
+    }).join("") : "";
+    $("#tcLog").hidden = !list.length;
+    tcHint();
+  }
+  function tcHint() {
+    var h = $("#tcHint"); if (!h || h.getAttribute("data-flash")) return;
+    var a = tcEval($("#tcAmt").value), ft = $("#tcFee").value.trim(), f = ft === "" ? 0 : tcEval(ft), txt = "Enter in " + tcLabel(TC_BASE) + (tc.cur !== TC_BASE ? ". Shown in " + tcLabel(tc.cur) + "." : ".");
+    if (isFinite(a) && a !== 0 && isFinite(f) && f > 0) {
+      var net = round2((a < 0 ? -1 : $("#tcWin").checked ? 1 : -1) * Math.abs(a) - f);
+      txt = "Net after fees " + money(net, TC_BASE, true) + (tc.cur !== TC_BASE ? " · " + tcM(tcConv(net, tc.sel), true) : "");
+    }
+    h.textContent = txt;
+  }
+  function tcResetForm(keepSym) {
+    tc.editId = null; $("#tcAmt").value = ""; $("#tcFee").value = ""; $("#tcNote").value = ""; if (!keepSym) $("#tcSym").value = "";
+    $("#tcWin").checked = true; $("#tcDateRow").hidden = true; $("#tcCancel").hidden = true; $("#tcSave").textContent = "Add trade"; $("#tcErr").textContent = "";
+  }
+  function tcOpenDay(date) {
+    tc.sel = date; tcResetForm(false); tcRenderDay(); tcRender();
+    var dlg = $("#tcDlg"); if (!dlg.open) dlg.showModal();
+    setTimeout(function () { $("#tcAmt").focus(); }, 60);
+  }
+  function tcStartEdit(id) {
+    var t = null; tc.trades.forEach(function (x) { if (x.id === id) t = x; });
+    if (!t) return;
+    tc.editId = id; $("#tcWin").checked = t.amount > 0; $("#tcLoss").checked = !(t.amount > 0);
+    $("#tcAmt").value = Math.abs(t.amount); $("#tcSym").value = t.symbol || ""; $("#tcNote").value = t.note || ""; $("#tcFee").value = t.fee > 0 ? t.fee : "";
+    $("#tcDate").value = t.date; $("#tcDateRow").hidden = false; $("#tcCancel").hidden = false; $("#tcSave").textContent = "Save changes"; $("#tcErr").textContent = "";
+    tcRenderDay(); $("#tcAmt").focus();
+  }
+  $("#tcForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = tcEval($("#tcAmt").value), flip = false, err = $("#tcErr");
+    if (isFinite(raw) && raw < 0) { raw = -raw; flip = true; }
+    if (!isFinite(raw) || raw <= 0) { err.textContent = "Enter the amount won or lost, as a number or a sum like 19.22+5.5."; $("#tcAmt").focus(); return; }
+    var ft = $("#tcFee").value.trim(), fee = ft === "" ? 0 : tcEval(ft);
+    if (!isFinite(fee) || fee < 0) { err.textContent = "Fees must be 0 or more, or leave it blank."; $("#tcFee").focus(); return; }
+    if (flip) $("#tcLoss").checked = true;
+    err.textContent = "";
+    var win = $("#tcWin").checked, fields = { date: tc.sel, amount: round2(raw) * (win ? 1 : -1), fee: round2(fee), symbol: $("#tcSym").value.trim().toUpperCase(), note: $("#tcNote").value.trim() };
+    var btn = $("#tcSave"); btn.disabled = true;
+    if (tc.editId) {
+      var td = $("#tcDate").value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(td)) { btn.disabled = false; err.textContent = "Pick a date."; return; }
+      fields.date = td;
+      tcUpdate("t", tc.editId, fields).then(function (ok) {
+        btn.disabled = false; if (!ok) return;
+        if (td !== tc.sel) { var q = td.split("-"); tc.sel = td; tc.y = +q[0]; tc.m = +q[1] - 1; }
+        tcResetForm(true); tcRender(); tcRenderDay();
+      });
+      return;
+    }
+    fields.createdAt = Date.now();
+    tcAdd("t", fields).then(function (ok) {
+      btn.disabled = false; if (!ok) return;
+      $("#tcAmt").value = ""; $("#tcFee").value = ""; $("#tcNote").value = ""; tcRenderDay();
+      var h = $("#tcHint"); h.setAttribute("data-flash", "1"); h.textContent = "Added ✓";
+      setTimeout(function () { h.removeAttribute("data-flash"); tcHint(); }, 1400);
+      $("#tcAmt").focus();
+    });
+  });
+  $("#tcCancel").addEventListener("click", function () { tcResetForm(true); tcRenderDay(); });
+  $("#tcLog").addEventListener("click", function (e) {
+    var eb = e.target.closest("[data-tced]");
+    if (eb) { tcStartEdit(eb.getAttribute("data-tced")); return; }
+    var b = e.target.closest("[data-tcdel]"); if (!b) return;
+    if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "Sure?"; clearTimeout(tcArm); tcArm = setTimeout(function () { b.classList.remove("arm"); b.textContent = "✕"; }, 3000); return; }
+    var id = b.getAttribute("data-tcdel"); if (tc.editId === id) tcResetForm(true);
+    tcRemove("t", id);
+  });
+  ["#tcAmt", "#tcFee"].forEach(function (s) { $(s).addEventListener("input", tcHint); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="tcside"]'), function (r) { r.addEventListener("change", tcHint); });
+  [["#tcAmt", true], ["#tcFee", false]].forEach(function (x) {
+    $(x[0]).addEventListener("blur", function () {
+      if (!/[+\-*\/×÷xX()]/.test(this.value.replace(/^\s*[-−]/, ""))) return;
+      var v = tcEval(this.value); if (isFinite(v)) { this.value = x[1] ? round2(v) : (v < 0 ? "" : round2(v)); tcHint(); }
+    });
+  });
+
+  /* ----- capital popup ----- */
+  function tcRenderCap() {
+    var list = tc.cap.filter(tcValid).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
+    $("#tcCapNet").innerHTML = "Balance <span>" + esc(tcM(tcCapAll())) + "</span>";
+    $("#tcCLog").innerHTML = list.map(function (c) {
+      var x = tcCT(c);
+      return '<li class="' + (c.id === tc.cEditId ? "editing" : "") + '"><div><div class="sym">' + (c.amount > 0 ? "Deposit" : "Withdrawal") + '</div><div class="sub">' + esc(fmtDate(c.date)) + (c.note ? " · " + esc(c.note) : "") + '</div></div><span class="amt">' + esc(tcM(x.amount, true)) + (tc.cur !== TC_BASE ? "<small>" + esc(money(c.amount, TC_BASE, true)) + "</small>" : "") + '</span><span class="rowb"><button type="button" data-tced="' + esc(c.id) + '" aria-label="Edit record">Edit</button><button type="button" data-tcdel="' + esc(c.id) + '" aria-label="Delete record">✕</button></span></li>';
+    }).join("") || '<li><span class="none">No capital recorded yet.</span></li>';
+    $("#tcCHint").textContent = "Enter in " + tcLabel(TC_BASE) + (tc.cur !== TC_BASE ? ". Shown in " + tcLabel(tc.cur) + "." : ".");
+  }
+  function tcCapReset() {
+    tc.cEditId = null; $("#tcDep").checked = true; $("#tcCAmt").value = ""; $("#tcCNote").value = ""; $("#tcCDate").value = todayStr;
+    $("#tcCCancel").hidden = true; $("#tcCSave").textContent = "Add record"; $("#tcCapT").textContent = "Add capital"; $("#tcCErr").textContent = "";
+  }
+  function tcOpenCap() {
+    tcCapReset(); tcRenderCap();
+    var dlg = $("#tcCapDlg"); if (!dlg.open) dlg.showModal();
+    setTimeout(function () { $("#tcCAmt").focus(); }, 60);
+  }
+  $("#tcCapForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = tcEval($("#tcCAmt").value), date = $("#tcCDate").value, err = $("#tcCErr");
+    if (!isFinite(raw) || raw <= 0) { err.textContent = "Enter an amount above 0."; $("#tcCAmt").focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { err.textContent = "Pick a date."; $("#tcCDate").focus(); return; }
+    err.textContent = "";
+    var rec = { date: date, amount: round2(raw) * ($("#tcDep").checked ? 1 : -1), note: $("#tcCNote").value.trim() }, btn = $("#tcCSave"); btn.disabled = true;
+    if (tc.cEditId) { tcUpdate("c", tc.cEditId, rec).then(function (ok) { btn.disabled = false; if (ok) { tcCapReset(); tcRenderCap(); } }); return; }
+    rec.createdAt = Date.now();
+    tcAdd("c", rec).then(function (ok) { btn.disabled = false; if (ok) { $("#tcCAmt").value = ""; $("#tcCNote").value = ""; tcRenderCap(); $("#tcCAmt").focus(); } });
+  });
+  $("#tcCCancel").addEventListener("click", function () { tcCapReset(); tcRenderCap(); });
+  $("#tcCLog").addEventListener("click", function (e) {
+    var eb = e.target.closest("[data-tced]");
+    if (eb) {
+      var c = null; tc.cap.forEach(function (x) { if (x.id === eb.getAttribute("data-tced")) c = x; });
+      if (!c) return;
+      tc.cEditId = c.id; $("#tcDep").checked = c.amount > 0; $("#tcWd").checked = !(c.amount > 0); $("#tcCAmt").value = Math.abs(c.amount); $("#tcCDate").value = c.date; $("#tcCNote").value = c.note || "";
+      $("#tcCCancel").hidden = false; $("#tcCSave").textContent = "Save changes"; $("#tcCapT").textContent = "Edit record"; $("#tcCErr").textContent = ""; tcRenderCap(); $("#tcCAmt").focus();
+      return;
+    }
+    var b = e.target.closest("[data-tcdel]"); if (!b) return;
+    if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "Sure?"; clearTimeout(tcArm); tcArm = setTimeout(function () { b.classList.remove("arm"); b.textContent = "✕"; }, 3000); return; }
+    var id = b.getAttribute("data-tcdel"); if (tc.cEditId === id) tcCapReset();
+    tcRemove("c", id);
+  });
+  $("#tcCAmt").addEventListener("blur", function () {
+    if (!/[+\-*\/×÷xX()]/.test(this.value)) return;
+    var v = tcEval(this.value); if (isFinite(v) && v > 0) this.value = round2(v);
+  });
+
+  /* ----- header, month bar, targets and popup chrome ----- */
+  ["#tcDlg", "#tcCapDlg"].forEach(function (s) {
+    var dlg = $(s);
+    dlg.addEventListener("click", function (e) {
+      if (e.target !== dlg) return;
+      var r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+    });
+  });
+  $("#tcDlg").addEventListener("close", function () { tcResetForm(false); tcRender(); });
+  $("#tcCapDlg").addEventListener("close", function () { tcCapReset(); });
+  $("#tcDlgX").addEventListener("click", function () { $("#tcDlg").close(); });
+  $("#tcCapX").addEventListener("click", function () { $("#tcCapDlg").close(); });
+  $("#tcGrid").addEventListener("click", function (e) { var b = e.target.closest("[data-tcd]"); if (b) tcOpenDay(b.getAttribute("data-tcd")); });
+  $("#tcAddTrade").addEventListener("click", function () { tcOpenDay(tc.sel); });
+  $("#tcAddCap").addEventListener("click", tcOpenCap);
+  $("#tcPrev").addEventListener("click", function () { tcShiftMonth(-1); });
+  $("#tcNext").addEventListener("click", function () { tcShiftMonth(1); });
+  $("#tcToday").addEventListener("click", function () { tc.y = now.getFullYear(); tc.m = now.getMonth(); tc.sel = todayStr; tcRender(); });
+  $("#tcCur").addEventListener("change", function (e) {
+    tc.cur = e.target.value; try { localStorage.setItem("wl-tc-cur", tc.cur); } catch (x) {}
+    syncPrefs(); tcRender();
+  });
+  $("#tcGEdit").addEventListener("click", function () {
+    tc.gOpen = !tc.gOpen;
+    if (tc.gOpen) { $("#tcGGoal").value = tc.goals.goal || ""; $("#tcGLimit").value = tc.goals.limit || ""; $("#tcGErr").textContent = ""; }
+    tcRender(); if (tc.gOpen) $("#tcGGoal").focus();
+  });
+  $("#tcGCancel").addEventListener("click", function () { tc.gOpen = false; tcRender(); $("#tcGEdit").focus(); });
+  $("#tcGForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var gt = $("#tcGGoal").value.trim(), lt = $("#tcGLimit").value.trim(), err = $("#tcGErr");
+    var gv = gt === "" ? 0 : tcEval(gt), lv = lt === "" ? 0 : tcEval(lt);
+    if (!isFinite(gv) || gv < 0) { err.textContent = "The monthly goal must be a number above 0, or blank for none."; $("#tcGGoal").focus(); return; }
+    if (!isFinite(lv) || lv < 0) { err.textContent = "The daily loss limit must be a number above 0, or blank for none."; $("#tcGLimit").focus(); return; }
+    tcSetGoals({ goal: round2(gv), limit: round2(lv) });
+    try { localStorage.setItem("wl-tc-goals", JSON.stringify(tc.goals)); } catch (x) {}
+    syncPrefs(); err.textContent = ""; tc.gOpen = false; tcRender(); $("#tcGEdit").focus();
+  });
+
   function useLocal() {
     try { var a = JSON.parse(localStorage.getItem("wl-wallets")); if (Array.isArray(a)) setRaw("wallets", a); } catch (e) {}
     try { var b = JSON.parse(localStorage.getItem("wl-tx")); if (Array.isArray(b)) setRaw("tx", b); } catch (e) {}
     try { var g = JSON.parse(localStorage.getItem("wl-goals")); if (Array.isArray(g)) setRaw("goals", g); } catch (e) {}
     try { var rc = JSON.parse(localStorage.getItem("wl-recs")); if (Array.isArray(rc)) setRaw("recs", rc); } catch (e) {}
-    state.loaded = true; prefsReady = true; setStatus(""); render();
+    state.loaded = true; prefsReady = true; tcLoadLocal(); setStatus(""); render();
   }
   setInterval(function () { var d = new Date(), q = ds(d.getFullYear(), d.getMonth(), d.getDate()); if (q !== todayStr) { var was = state.sel === todayStr; now = d; todayStr = q; if (was) state.sel = q; state.y = d.getFullYear(); state.m = d.getMonth(); render(); } }, 60000);
   showView("dash");
@@ -6218,8 +6806,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     return user.id().then(function (uid) {
       if (!uid) { useLocal(); return; }
       var base = db.doc("data/users/" + uid + "/wallet");
-      state.wcol = base.collection("wallets"); state.col = base.collection("tx"); state.gcol = base.collection("goals"); state.rcol = base.collection("recurring"); pcol = base.collection("prefs");
-      pcol.onSnapshot(function (snap) { snap.docs.forEach(function (d) { if (d.id !== "main") return; var o = d.data() || {}; if (o.budget && CODES.indexOf(o.budget.cur) >= 0) state.budget = { amount: Number(o.budget.amount) || 0, cur: o.budget.cur, goal: Number(o.budget.goal) || 0, income: Number(o.budget.income) || 0 }; if (o.rates) CODES.forEach(function (k) { var v = Number(o.rates[k]); if (isFinite(v) && v > 0) state.rates[k] = v; }); if (o.rsrc && o.rsrc.s) state.rsrc = o.rsrc; if (o.eom) state.eom = Object.assign({}, o.eom, state.eom); if (Array.isArray(o.budgets)) setRaw("budgets", o.budgets); if (o.dlayout && Array.isArray(o.dlayout.order) && !dlBusy) state.dl = o.dlayout; if (o.rlayout && Array.isArray(o.rlayout.order)) state.rl = o.rlayout; if (o.clayout && Array.isArray(o.clayout.order)) state.cl = o.clayout; if (o.locks) state.locks = Object.assign({}, state.locks, o.locks); if (o.cats && typeof o.cats === "object") { state.cats = normCats(o.cats); applyCats(); subChipsAll(); } }); prefsReady = true; render(); }, function () {});
+      state.wcol = base.collection("wallets"); state.col = base.collection("tx"); state.gcol = base.collection("goals"); state.rcol = base.collection("recurring"); pcol = base.collection("prefs"); tcAttach(base);
+      pcol.onSnapshot(function (snap) { snap.docs.forEach(function (d) { if (d.id !== "main") return; var o = d.data() || {}; if (o.budget && CODES.indexOf(o.budget.cur) >= 0) state.budget = { amount: Number(o.budget.amount) || 0, cur: o.budget.cur, goal: Number(o.budget.goal) || 0, income: Number(o.budget.income) || 0 }; if (o.rates) CODES.forEach(function (k) { var v = Number(o.rates[k]); if (isFinite(v) && v > 0) state.rates[k] = v; }); if (o.rsrc && o.rsrc.s) state.rsrc = o.rsrc; if (o.eom) state.eom = Object.assign({}, o.eom, state.eom); if (Array.isArray(o.budgets)) setRaw("budgets", o.budgets); if (o.dlayout && Array.isArray(o.dlayout.order) && !dlBusy) state.dl = o.dlayout; if (o.rlayout && Array.isArray(o.rlayout.order)) state.rl = o.rlayout; if (o.clayout && Array.isArray(o.clayout.order)) state.cl = o.clayout; if (o.tcg) tcSetGoals(o.tcg); if (o.tcc && CUR[o.tcc]) tc.cur = o.tcc; if (o.locks) state.locks = Object.assign({}, state.locks, o.locks); if (o.cats && typeof o.cats === "object") { state.cats = normCats(o.cats); applyCats(); subChipsAll(); } }); prefsReady = true; render(); }, function () {});
       state.rcol.onSnapshot(function (snap) {
         setRaw("recs", snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o; })); render();
       }, function () {});
