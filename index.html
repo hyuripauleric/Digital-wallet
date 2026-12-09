@@ -29,7 +29,11 @@
 .mk-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .mk-fine { font-size: 11.5px; opacity: .85; }
 .mk-foot { margin: 14px 2px 0; font-size: 12px; color: var(--muted); }
-#ratesView[data-sub="currency"] #mkPane, #ratesView:not([data-sub="currency"]) #curPane { display: none; }
+#ratesView:not([data-sub="forex"]):not([data-sub="stocks"]) #mkWrap, #ratesView:not([data-sub="currency"]) #curPane, #ratesView:not([data-sub="calendar"]) #calPane { display: none; }
+#ratesView .dbar, #ratesView .hint, #ratesView .addtray { margin: 0 0 14px; } #ratesView .hint { display: block; }
+#calPane > .panel { padding: 22px 20px 18px; } #calPane .mk-top h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+/* Rates tab: no quote, net worth or today's expense up top */
+html.v-rates #pills, html.v-rates #status.quote { display: none; }
 @media (max-width: 520px) { .mk-row { gap: 10px; } .mk-tabs button { padding: 0 13px; } }
 
 /* Rates: live feed status and price ticks */
@@ -1558,18 +1562,24 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 
   <div class="view" id="ratesView" data-sub="currency" hidden>
     <div class="mk-tabs" role="tablist" aria-label="Rates">
+      <button type="button" role="tab" data-mk="calendar" aria-selected="false">Calendar</button>
       <button type="button" role="tab" data-mk="currency" aria-selected="true">Currency</button>
       <button type="button" role="tab" data-mk="forex" aria-selected="false">Forex</button>
       <button type="button" role="tab" data-mk="stocks" aria-selected="false">Stocks</button>
     </div>
+    <div class="dbar"><div class="dtools"><button type="button" class="btn sm" id="rCust" aria-pressed="false">Customize layout</button><button type="button" class="btn sm" id="rReset" hidden>Reset layout</button></div></div>
+    <p class="hint" id="rHint" hidden>Drag a panel's pill to move it and its corner handle to resize it (on a phone the handle changes the height). Use the red Hide pill to remove a panel, and the + buttons below to bring it back. Double-click the corner for automatic height.</p>
+    <div class="addtray" id="rTray" hidden></div>
+    <div id="rGrid" class="cgrid">
+    <div class="dp" id="mkWrap" data-pid="rmk"><div class="dh">⠿ Market watchlist</div>
     <section class="panel" id="mkPane" aria-label="Market watchlist">
       <div class="mk-top"><h3 id="mkTitle">Forex</h3><div class="mk-acts"><button type="button" class="mk-ico" id="mkSort" aria-pressed="false" title="Sort" aria-label="Sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5M8 5 4.5 8.5M8 5l3.5 3.5"/><path d="M16 4v15M16 19l-3.5-3.5M16 19l3.5-3.5"/></svg></button><button type="button" class="mk-ico" id="mkRefresh" title="Refresh prices" aria-label="Refresh prices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg></button><button type="button" class="chp add" id="mkAdd">+ Add pair</button></div></div>
       <div class="mk-sr"><p class="mk-stat" id="mkStat" aria-live="polite"></p><button type="button" class="mk-link" id="mkKey"></button></div>
       <div class="chips sub mk-chips" id="mkChips"></div>
       <ul class="mk-list" id="mkList"></ul>
       <p class="mk-foot">Prices are in each pair's quote currency and don't change your monthly rates. Crypto streams live from Binance. Forex, metals and stocks go live with a free Finnhub key (tap Connect live feed); without one, forex refreshes from the ECB's daily rates and the rest show sample prices. Swipe a row left to remove it, or tap the sort icon to reorder.</p>
-    </section>
-    <div id="curPane">
+    </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+    <div class="dp" id="curPane" data-pid="rcur"><div class="dh">⠿ Monthly closing rates</div>
     <section class="panel" aria-label="Monthly closing rates">
       <div class="mk-top"><h3>Monthly closing rates</h3><button type="button" class="rmore" id="rMore" aria-haspopup="true" aria-expanded="false" aria-label="More" title="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button><div class="rmenu" id="rMenu" hidden><button type="button" id="rFetch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/></svg><span>Update rates</span></button><button type="button" id="rReset" title="Reset latest rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Reset latest</span></button></div></div>
       <p class="legend" id="rSubT"></p>
@@ -1581,8 +1591,11 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       <div id="rTable" class="rcards"></div>
       <p class="legend" id="rNote"></p>
       <p class="legend mk-fine">Every month locks automatically at its closing rate as soon as it ends, even months with no transactions, and then stays put. The open month follows the live rate, refreshed every 10 minutes while the page is open. Type over a rate to override it; unlock a month to edit its rates.</p>
-    </section>
+    </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
+    <div class="dp" id="calPane" data-pid="rcal"><div class="dh">⠿ Calendar</div>
+    <section class="panel" aria-label="Trading calendar"><div class="mk-top"><h3>Trading calendar</h3></div><p class="empty">Your trading journey calendar will appear here.</p></section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
     </div>
+    <p class="empty" id="rEmpty" hidden>This panel is hidden. Choose Customize layout to bring it back.</p>
   </div>
 </div>
 
@@ -4710,8 +4723,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   }
   function renderMarkets() {
     var rv = $("#ratesView"); rv.setAttribute("data-sub", mkSub);
-    Array.prototype.forEach.call(rv.querySelectorAll(".mk-tabs button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mk") === mkSub ? "true" : "false"); });
-    if (mkSub === "currency") return;
+    Array.prototype.forEach.call(rv.querySelectorAll(".mk-tabs button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mk") === mkSub ? "true" : "false"); }); applyRatesLayout();
+    if (mkSub === "currency" || mkSub === "calendar") return;
     var names = { forex: "Forex", stocks: "Stocks" };
     $("#mkTitle").textContent = names[mkSub];
     var chips = mkSub === "stocks" ? [] : [["all", "All"], ["majors", "Majors"], ["metals", "Metals"], ["crypto", "Crypto"]];
@@ -4849,7 +4862,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     ws.onerror = function () { try { ws.close(); } catch (_) {} };
   }
   function mkLiveSync() {
-    if (mkSub === "currency") return;
+    if (mkSub === "currency" || mkSub === "calendar") return;
     var m = mkMaps(), sig = JSON.stringify(m) + "|" + MKS.key + "|" + document.hidden;
     if (sig === MKS.sig) return; MKS.sig = sig; MKS.map = m; MKS.fail = { b: 0, f: 0 };
     mkBin(); mkFin();
@@ -4876,7 +4889,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     if (v) mkSeedStocks().then(function () { if (mkSub === "stocks") { renderMarkets(); } });
     mkNote(v ? "Key saved. Connecting to the live feed." : "Key removed.");
   }
-  document.addEventListener("visibilitychange", function () { MKS.sig = ""; if (mkSub !== "currency") { mkLiveSync(); mkSeedCrypto(); mkSeedStocks(); } });
+  document.addEventListener("visibilitychange", function () { MKS.sig = ""; if (mkSub !== "currency" && mkSub !== "calendar") { mkLiveSync(); mkSeedCrypto(); mkSeedStocks(); } });
   /* Rates: status line, refresh and drag-to-reorder */
   function mkStat(t) {
     var e = $("#mkStat"); if (!e || e.getAttribute("data-t") === t) return;
@@ -5868,7 +5881,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     delete size.card; Object.keys(size).forEach(function (k) { if (!DL_DEF.some(function (d) { return d[0] === k; })) delete size[k]; });
     var hid = (dl.hidden || []).filter(function (p) { return DL_DEF.some(function (d) { return d[0] === p; }); });
     if ((dl.v || 0) < 4) hid = hid.filter(function (p) { return wgrp(p) !== "rep"; }); /* one-time: the Reports widgets start visible */
-    return { order: ord, size: size, hm: Object.assign({}, dl.hm || {}), hidden: hid, v: 4, acct: Object.assign({ order: [], min: 190, sort: "custom", corder: [], csort: "custom", oorder: [], osort: "custom" }, dl.acct || {}) };
+    return { order: ord, size: size, hm: Object.assign({}, dl.hm || {}), hidden: hid, v: 4, rt: dl.rt || {}, acct: Object.assign({ order: [], min: 190, sort: "custom", corder: [], csort: "custom", oorder: [], osort: "custom" }, dl.acct || {}) };
   }
   function applyLayout() {
     if (dlBusy) return;
@@ -5901,16 +5914,17 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var L = dlGet(), pid = b.getAttribute("data-showw"); L.hidden = L.hidden.filter(function (x) { return x !== pid; }); saveLayout(L); render();
   });
   function saveLayout(L) { state.dl = L; try { localStorage.setItem("wl-dlayout", JSON.stringify(L)); } catch (e) {} syncPrefs(); }
-  dGrid.addEventListener("pointerdown", function (e) {
-    var h = e.target.closest(".dh"), z = e.target.closest(".rz"), el = e.target.closest(".dp"); if (!dEdit || !el || (!h && !z)) return;
+  function wireDnD(grid, isEdit, lget, lsave) {
+  grid.addEventListener("pointerdown", function (e) {
+    var h = e.target.closest(".dh"), z = e.target.closest(".rz"), el = e.target.closest(".dp"); if (!isEdit() || !el || (!h && !z)) return;
     e.preventDefault(); dlBusy = true; try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
-    var sx = e.clientX, sy = e.clientY, sw = el.offsetWidth, sh = el.offsetHeight, col = (dGrid.clientWidth + 18) / 12, span = null, nh = null, nr = narrowGrid();
+    var sx = e.clientX, sy = e.clientY, sw = el.offsetWidth, sh = el.offsetHeight, col = (grid.clientWidth + 18) / 12, span = null, nh = null, nr = narrowGrid();
     /* reorder: the panel follows the pointer, the others glide into their new places (same easing as the Forex list), and a swap needs the pointer well inside the other panel and a short pause after the last swap, so nothing flickers back and forth */
     var EASE = "cubic-bezier(.22,.61,.36,1)", DUR = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 650;
-    var gx = 0, gy = 0, lastSwap = 0, lsx = sx, lsy = sy, glide = new Map(), gpos = dGrid.style.position;
-    function others() { return [].filter.call(dGrid.children, function (c) { return c !== el && c.classList.contains("dp") && !c.hidden && c.offsetWidth; }); }
+    var gx = 0, gy = 0, lastSwap = 0, lsx = sx, lsy = sy, glide = new Map(), gpos = grid.style.position;
+    function others() { return [].filter.call(grid.children, function (c) { return c !== el && c.classList.contains("dp") && !c.hidden && c.offsetWidth; }); }
     function place(ev) {
-      var g = dGrid.getBoundingClientRect(); el.style.translate = "none";
+      var g = grid.getBoundingClientRect(); el.style.translate = "none";
       el.style.translate = (ev.clientX - g.left - gx - el.offsetLeft) + "px " + (ev.clientY - g.top - gy - el.offsetTop) + "px";
     }
     function flip(mut) {
@@ -5924,7 +5938,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       });
     }
     function under(ev) {
-      var g = dGrid.getBoundingClientRect(), px = ev.clientX - g.left, py = ev.clientY - g.top, its = others();
+      var g = grid.getBoundingClientRect(), px = ev.clientX - g.left, py = ev.clientY - g.top, its = others();
       for (var i = 0; i < its.length; i++) {
         var o = its[i], fx = (px - o.offsetLeft) / o.offsetWidth, fy = (py - o.offsetTop) / o.offsetHeight;
         if (fx > 0.2 && fx < 0.8 && fy > 0.2 && fy < 0.8) return o;
@@ -5932,8 +5946,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       return null;
     }
     if (h) {
-      if (getComputedStyle(dGrid).position === "static") dGrid.style.position = "relative";
-      var g0 = dGrid.getBoundingClientRect(); gx = sx - g0.left - el.offsetLeft; gy = sy - g0.top - el.offsetTop;
+      if (getComputedStyle(grid).position === "static") grid.style.position = "relative";
+      var g0 = grid.getBoundingClientRect(); gx = sx - g0.left - el.offsetLeft; gy = sy - g0.top - el.offsetTop;
       el.classList.add("lift"); el.style.zIndex = "9";
     }
     function mv(ev) {
@@ -5951,24 +5965,73 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
       if (h) {
         var cur = el.style.translate || "0 0";
-        el.style.translate = ""; el.classList.remove("lift"); dGrid.style.position = gpos;
+        el.style.translate = ""; el.classList.remove("lift"); grid.style.position = gpos;
         try { el.animate([{ translate: cur }, { translate: "0 0" }], { duration: DUR, easing: EASE }); } catch (x) {}
         setTimeout(function () { el.style.zIndex = ""; }, DUR + 60);
       }
       dlBusy = false;
-      var L = dlGet(), pid = el.getAttribute("data-pid"); L.order = [].map.call(dGrid.children, function (c) { return c.getAttribute("data-pid"); });
+      var L = lget(), pid = el.getAttribute("data-pid"); L.order = [].map.call(grid.children, function (c) { return c.getAttribute("data-pid"); });
       if (z && nr && nh) L.hm[pid] = nh;
       else if (z && span) L.size[pid] = { w: span, h: nh };
-      saveLayout(L); render();
+      lsave(L); render();
     }
     window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   });
+  }
+  wireDnD(dGrid, function () { return dEdit; }, dlGet, saveLayout);
   dGrid.addEventListener("dblclick", function (e) {
     var z = e.target.closest(".rz"), el = e.target.closest(".dp"); if (!z || !el) return;
     var L = dlGet(), pid = el.getAttribute("data-pid"), cur = L.size[pid] || {};
     if (narrowGrid()) delete L.hm[pid]; else L.size[pid] = { w: cur.w };
     saveLayout(L); render();
   });
+  /* Rates tab: same drag / resize / hide as the dashboard, one saved layout for its three panels */
+  var RT_DEF = [["rcal", 12], ["rcur", 12], ["rmk", 12]], RT_SUB = { rcal: "calendar", rcur: "currency", rmk: "market" }, RT_NAME = { rcal: "Calendar", rcur: "Monthly closing rates", rmk: "Market watchlist" }, rEdit = false, rGrid = $("#rGrid");
+  function rtOk(p) { return RT_DEF.some(function (d) { return d[0] === p; }); }
+  function rtSub() { return mkSub === "calendar" || mkSub === "currency" ? mkSub : "market"; }
+  function rtGet() {
+    var rt = (state.dl && state.dl.rt) || {}, ord = (rt.order || []).filter(rtOk);
+    RT_DEF.forEach(function (d) { if (ord.indexOf(d[0]) < 0) ord.push(d[0]); });
+    return { order: ord, size: Object.assign({}, rt.size || {}), hm: Object.assign({}, rt.hm || {}), hidden: (rt.hidden || []).filter(rtOk) };
+  }
+  function rtSave(R) { var L = dlGet(); L.rt = R; saveLayout(L); }
+  function applyRatesLayout() {
+    if (!rGrid || dlBusy) return;
+    var R = rtGet(), cur = [].map.call(rGrid.children, function (e) { return e.getAttribute("data-pid"); });
+    if (cur.join() !== R.order.join()) R.order.forEach(function (pid) { var el = rGrid.querySelector('[data-pid="' + pid + '"]'); if (el) rGrid.appendChild(el); });
+    RT_DEF.forEach(function (d) {
+      var el = rGrid.querySelector('[data-pid="' + d[0] + '"]'), z = R.size[d[0]] || {}; if (!el) return;
+      el.hidden = R.hidden.indexOf(d[0]) >= 0; el.style.setProperty("--w", z.w || d[1]);
+      var hh = narrowGrid() ? R.hm[d[0]] : z.h;
+      if (hh) { el.style.setProperty("--h", hh + "px"); el.setAttribute("data-h", "1"); } else { el.style.removeProperty("--h"); el.removeAttribute("data-h"); }
+    });
+    rGrid.classList.toggle("edit", rEdit);
+    var sub = rtSub(), hid = R.hidden.filter(function (p) { return RT_SUB[p] === sub; });
+    $("#rTray").hidden = $("#rHint").hidden = $("#rReset").hidden = !rEdit; $("#rEmpty").hidden = rEdit || !hid.length;
+    $("#rTray").innerHTML = '<span class="tl">Hidden panels</span>' + (hid.length ? hid.map(function (p) { return '<button type="button" class="btn sm" data-rshow="' + p + '">+ ' + esc(RT_NAME[p]) + "</button>"; }).join("") : '<span class="hint" style="display:inline">None. Use the red Hide pill on a panel to remove it.</span>');
+  }
+  [].forEach.call(rGrid.querySelectorAll(".dp"), function (el) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "dx"; b.textContent = "✕ Hide"; b.setAttribute("aria-label", "Hide " + RT_NAME[el.getAttribute("data-pid")]); el.appendChild(b);
+  });
+  rGrid.addEventListener("click", function (e) {
+    var b = e.target.closest(".dx"), el = e.target.closest(".dp"); if (!b || !el) return;
+    var R = rtGet(), pid = el.getAttribute("data-pid"); if (R.hidden.indexOf(pid) < 0) R.hidden.push(pid); rtSave(R); render();
+  });
+  $("#rTray").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rshow]"); if (!b) return;
+    var R = rtGet(), pid = b.getAttribute("data-rshow"); R.hidden = R.hidden.filter(function (x) { return x !== pid; }); rtSave(R); render();
+  });
+  rGrid.addEventListener("dblclick", function (e) {
+    var z = e.target.closest(".rz"), el = e.target.closest(".dp"); if (!z || !el) return;
+    var R = rtGet(), pid = el.getAttribute("data-pid"), cur = R.size[pid] || {};
+    if (narrowGrid()) delete R.hm[pid]; else R.size[pid] = { w: cur.w };
+    rtSave(R); render();
+  });
+  wireDnD(rGrid, function () { return rEdit; }, rtGet, rtSave);
+  $("#rCust").addEventListener("click", function () {
+    rEdit = !rEdit; this.textContent = rEdit ? "Done" : "Customize layout"; this.setAttribute("aria-pressed", String(rEdit)); applyRatesLayout();
+  });
+  $("#rReset").addEventListener("click", function () { var L = dlGet(); delete L.rt; saveLayout(L); render(); });
   var swallow = false, wiggle = false;
   /* touch: after a long press the accounts keep wiggling (like the iPhone Home Screen) until you tap anywhere else */
   function wigOut(e) {
@@ -6045,6 +6108,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 
   /* tapping the "Wallet" title toggles Customize layout (from another tab it jumps to the dashboard first) */
   $("#wTitle").addEventListener("click", function () {
+    if (state.view === "rates") { $("#rCust").click(); return; }
     if (state.view !== "dash" && state.view !== "rep") { showView("dash"); if (!dEdit) $("#dCust").click(); return; }
     $("#dCust").click();
   });
@@ -6070,12 +6134,12 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     renderHeader(days);
     if (state.view === "dash" || state.view === "rep") { renderDash(); renderReport(); renderBudget(days); }
     else if (state.view === "rec") renderRecList();
-    else renderRates();
+    else { renderRates(); applyRatesLayout(); }
     runRecurring();
   }
   function showView(v) {
     if (v === "cal") v = "dash";
-    state.view = v;
+    state.view = v; document.documentElement.classList.toggle("v-rates", v === "rates");
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = VIEWS[k] !== VIEWS[v]; });
     $("#rangeHost").hidden = v !== "rep";
     Object.keys(TABS).forEach(function (k) { $(TABS[k]).setAttribute("aria-pressed", String(k === v)); });
