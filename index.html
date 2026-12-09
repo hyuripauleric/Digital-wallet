@@ -37,7 +37,7 @@ html.v-rates #pills, html.v-rates #status.quote, html.v-rates .ledgerbar { displ
 /* Trade tab: + Trade, + Capital and the display currency sit in the header beside the theme switch (replacing + Wallet) */
 header.top .tc-acts { display: none; gap: 8px; align-items: center; flex-wrap: nowrap; }
 html.v-rates header.top .tc-acts { display: flex; }
-html.v-rates header.top #qaWallet { display: none; }
+html.v-rates header.top #qaWallet, html.v-rates header.top #themeSw { display: none; }
 /* Trade tab: Capital / Balance / Today pills in the top-right corner, level with the "Trade" title */
 header.top .tc-pills { display: none; flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 0 0 0 auto; }
 html.v-rates header.top .tc-pills { display: flex; }
@@ -1550,6 +1550,14 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 .tcw .tc-nav { margin: 0 0 14px; }
 .tcw .tc-stats { margin: 0; }
 .tcw .tc-gform { margin-top: 14px; }
+/* Trade tab: tighter spacing, and the overview is one slim row (title left, status right) */
+#ratesView .mk-tabs { margin-bottom: 10px; }
+#ratesView .cgrid { gap: 10px; }
+.dp[data-pid="rcsum"] > .panel { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; padding: 10px 16px; }
+.dp[data-pid="rcsum"] > .panel > .phead { flex: 0 0 auto; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.dp[data-pid="rcsum"] .tc-status { margin: 0; min-height: 0; text-align: right; }
+.dp[data-pid="rcgoal"] > .panel, .dp[data-pid="rcstat"] > .panel { padding-top: 12px; padding-bottom: 14px; }
+@media (max-width: 699px) { #ratesView .cgrid { gap: 8px; } #ratesView .mk-tabs { margin-bottom: 8px; } }
 .dp[data-pid="rcal"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3C/svg%3E"); }
 .dp[data-pid="rcsum"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 7 13.5 15.5 8.5 10.5 2 17'/%3E%3Cpath d='M16 7h6v6'/%3C/svg%3E"); }
 .dp[data-pid="rcgoal"] > .panel { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3C/svg%3E"); }
@@ -1599,10 +1607,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         </span>
       </button>
       <div class="tc-acts">
-        <button type="button" class="tc-btn pri" id="tcAddTrade">+ Trade</button>
-        <button type="button" class="tc-btn" id="tcAddCap">+ Capital</button>
         <label class="sr" for="tcCur">Display currency</label>
         <select id="tcCur" class="tc-sel"></select>
+        <button type="button" class="tc-btn" id="tcAddCap">+ Capital</button>
+        <button type="button" class="tc-btn pri" id="tcAddTrade">+ Trade</button>
       </div>
       <button type="button" class="btn" id="qaWallet">+ Wallet</button>
     </div>
