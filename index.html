@@ -1549,6 +1549,12 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
 .tcw .tc-pills { margin-top: 8px; }
 .tcw .tc-nav { margin: 0 0 14px; }
 .tcw .tc-stats { margin: 0; }
+.tcw .tc-pick { position: relative; display: inline-flex; align-items: center; }
+.tcw .tc-pick select { -webkit-appearance: none; appearance: none; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.005em; line-height: 1.2; padding: 6px 28px 6px 12px; margin: 0 0 0 -12px; border-radius: 999px; cursor: pointer; transition: background .2s; }
+.tcw .tc-pick select:hover { background: var(--hover); }
+.tcw .tc-pick select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tcw .tc-pick select option { color: var(--ink); background: var(--surface); font-weight: 500; }
+.tcw .tc-pick::after { content: ""; position: absolute; right: 12px; top: 50%; width: 5px; height: 5px; margin-top: -4px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); pointer-events: none; transition: transform .2s; }
 .tcw .tc-gform { margin-top: 14px; }
 /* Trade tab: tighter spacing, and the overview is one slim row (title left, status right) */
 #ratesView .mk-tabs { margin-bottom: 10px; }
@@ -1805,8 +1811,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
     <div class="dp tcw" id="calStat" data-pid="rcstat"><div class="dh">⠿ Month summary</div>
     <section class="panel tcp" aria-label="Month summary">
-      <div class="phead"><h3>Month summary</h3></div>
-      <dl class="tc-stats" id="tcStats" aria-label="Month summary"></dl>
+      <div class="phead"><h3 class="tc-pick"><select id="tcSumSel" aria-label="Summary period"><option value="month">Monthly summary</option><option value="ytd">Year to date</option><option value="all">All time</option></select></h3></div>
+      <dl class="tc-stats" id="tcStats" aria-label="Summary"></dl>
     </section><div class="rz" title="Drag to resize · double-click for automatic height"></div></div>
     <div class="dp tcw" id="calPane" data-pid="rcal"><div class="dh">⠿ Calendar</div>
     <section class="panel tcp" id="tcRoot" aria-label="Trade calendar">
@@ -6586,28 +6592,41 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     pl = round2(pl); today = round2(today);
     $("#tcPills").innerHTML = '<span class="tc-pill">Capital <b>' + esc(tcM(cap)) + '</b></span><span class="tc-pill">Balance <b>' + esc(tcM(round2(cap + pl))) + '</b></span><span class="tc-pill">Today <b class="' + (has ? cls(today) : "") + '">' + (has ? esc(tcM(today, true)) : "–") + "</b></span>";
   }
+  var tcSumMode = "month";
+  try { var tcSm = localStorage.getItem("tcSumMode"); if (tcSm === "ytd" || tcSm === "all") tcSumMode = tcSm; } catch (e) {}
   function tcStats(days) {
-    var prefix = tc.y + "-" + pad(tc.m + 1) + "-";
-    var mt = tc.trades.filter(function (t) { return tcValid(t) && t.date.indexOf(prefix) === 0; }).map(tcCT);
+    var mode = tcSumMode, sumSel = $("#tcSumSel");
+    if (sumSel) {
+      sumSel.value = mode;
+      if (!sumSel.__tcb) { sumSel.__tcb = 1; sumSel.addEventListener("change", function () { tcSumMode = sumSel.value; try { localStorage.setItem("tcSumMode", tcSumMode); } catch (e) {} tcRender(); }); }
+    }
+    var prefix = mode === "month" ? tc.y + "-" + pad(tc.m + 1) + "-" : mode === "ytd" ? tc.y + "-" : "";
+    function inP(d) { return d.indexOf(prefix) === 0 && (mode !== "ytd" || d <= todayStr); }
+    function dShort(d) { return tcShort(d) + (mode === "all" ? ", " + d.slice(0, 4) : ""); }
+    var mt = tc.trades.filter(function (t) { return tcValid(t) && inP(t.date); }).map(tcCT);
     var wins = mt.filter(function (t) { return t.amount > 0; }), losses = mt.filter(function (t) { return t.amount < 0; });
     var gw = wins.reduce(function (a, t) { return a + t.amount; }, 0), gl = Math.abs(losses.reduce(function (a, t) { return a + t.amount; }, 0)), net = gw - gl;
     var decided = wins.length + losses.length, rate = decided ? Math.round(wins.length / decided * 100) + "%" : "–";
     var avgW = wins.length ? gw / wins.length : null, avgL = losses.length ? gl / losses.length : null;
     var pf = gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? "∞" : "–";
-    var md = Object.keys(days).filter(function (k) { return k.indexOf(prefix) === 0; }).map(function (k) { return { d: k, net: days[k].net }; });
+    var md = Object.keys(days).filter(inP).map(function (k) { return { d: k, net: days[k].net }; });
     var best = md.length ? md.reduce(function (a, b) { return b.net > a.net ? b : a; }) : null, worst = md.length ? md.reduce(function (a, b) { return b.net < a.net ? b : a; }) : null;
     var green = md.filter(function (x) { return x.net > 0; }).length, red = md.filter(function (x) { return x.net < 0; }).length;
     var allNet = 0; Object.keys(days).forEach(function (k) { allNet += days[k].net; });
-    var nm = new Date(tc.y, tc.m + 1, 1), capEnd = tcCapBefore(ds(nm.getFullYear(), nm.getMonth(), 1)), capStart = tcCapBefore(prefix + "01");
+    var nm = new Date(tc.y, tc.m + 1, 1), capEnd, capStart, capNote;
+    if (mode === "month") { capEnd = tcCapBefore(ds(nm.getFullYear(), nm.getMonth(), 1)); capStart = tcCapBefore(prefix + "01"); capNote = "month opened at " + tcM(capStart); }
+    else if (mode === "ytd") { capEnd = tcCapBefore((tc.y + 1) + "-01-01"); capStart = tcCapBefore(tc.y + "-01-01"); capNote = "year opened at " + tcM(capStart); }
+    else { capEnd = tcCapAll(); capNote = "total capital added"; }
+    var heroNote = mode === "month" ? "All time " + tcM(allNet, true) : mt.length + (mt.length === 1 ? " trade" : " trades") + (mode === "ytd" ? " · " + tc.y : "");
     var fees = mt.reduce(function (a, t) { return a + (t.fee || 0); }, 0), gross = mt.reduce(function (a, t) { return a + t.gross; }, 0);
     var h = "";
-    h += '<div class="tc-st hero"><dt>Net P&amp;L</dt><dd class="' + cls(net) + '">' + (mt.length ? esc(tcM(net, true)) : "–") + "<small>All time " + esc(tcM(allNet, true)) + "</small></dd></div>";
-    h += '<div class="tc-st"><dt>Capital</dt><dd>' + esc(tcM(capEnd)) + "<small>month opened at " + esc(tcM(capStart)) + "</small></dd></div>";
+    h += '<div class="tc-st hero"><dt>Net P&amp;L</dt><dd class="' + cls(net) + '">' + (mt.length ? esc(tcM(net, true)) : "–") + "<small>" + esc(heroNote) + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Capital</dt><dd>' + esc(tcM(capEnd)) + "<small>" + esc(capNote) + "</small></dd></div>";
     h += '<div class="tc-st"><dt>Win rate</dt><dd>' + rate + "<small>" + wins.length + (wins.length === 1 ? " win" : " wins") + " · " + losses.length + (losses.length === 1 ? " loss" : " losses") + "</small></dd></div>";
     h += '<div class="tc-st"><dt>Avg win / loss</dt><dd><span class="win">' + (avgW === null ? "–" : esc(tcM(avgW))) + "</span><small>" + (avgL === null ? "no losses" : "avg loss " + esc(tcM(avgL))) + "</small></dd></div>";
     h += '<div class="tc-st"><dt>Profit factor</dt><dd>' + pf + "<small>" + green + " green · " + red + " red days</small></dd></div>";
-    h += '<div class="tc-st"><dt>Best day</dt><dd class="' + (best ? cls(best.net) : "") + '">' + (best ? esc(tcM(best.net, true)) : "–") + "<small>" + (best ? esc(tcShort(best.d)) : "") + "</small></dd></div>";
-    h += '<div class="tc-st"><dt>Worst day</dt><dd class="' + (worst ? cls(worst.net) : "") + '">' + (worst ? esc(tcM(worst.net, true)) : "–") + "<small>" + (worst ? esc(tcShort(worst.d)) : "") + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Best day</dt><dd class="' + (best ? cls(best.net) : "") + '">' + (best ? esc(tcM(best.net, true)) : "–") + "<small>" + (best ? esc(dShort(best.d)) : "") + "</small></dd></div>";
+    h += '<div class="tc-st"><dt>Worst day</dt><dd class="' + (worst ? cls(worst.net) : "") + '">' + (worst ? esc(tcM(worst.net, true)) : "–") + "<small>" + (worst ? esc(dShort(worst.d)) : "") + "</small></dd></div>";
     h += '<div class="tc-st"><dt>Fees paid</dt><dd>' + (fees > 0 ? esc(tcM(fees)) : "–") + "<small>" + (fees > 0 ? "gross before fees " + esc(tcM(gross, true)) : "no fees logged") + "</small></dd></div>";
     $("#tcStats").innerHTML = h;
   }
