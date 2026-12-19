@@ -2126,6 +2126,25 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
             <div class="field"><label for="wLimit">Credit limit (optional)</label><input type="text" id="wLimit" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
             <div class="row2" style="margin-top:10px"><div class="field"><label for="wStmt">Statement day (1-31)</label><input type="text" id="wStmt" inputmode="numeric" maxlength="2" placeholder="e.g. 15" autocomplete="off"></div><div class="field"><label for="wDue">Payment due day (1-31)</label><input type="text" id="wDue" inputmode="numeric" maxlength="2" placeholder="e.g. 5" autocomplete="off"></div></div>
           </div>
+          <div id="wEarnBox" hidden>
+            <label class="chk"><input type="checkbox" id="wEarnOn"><span>Earns daily interest</span></label>
+            <div id="wEarnFields" hidden>
+              <div class="row2">
+                <div class="field"><label for="wEarnPreset">Rates</label><select id="wEarnPreset"><option value="mari">MariBank (formerly SeaBank)</option><option value="custom">Custom</option></select></div>
+                <div class="field"><label for="wEarnFrom">Start date</label><input type="date" id="wEarnFrom"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="wEarnR1">Rate up to the limit (% p.a.)</label><input type="text" id="wEarnR1" inputmode="decimal" autocomplete="off" placeholder="3.25"></div>
+                <div class="field"><label for="wEarnCap">Balance limit</label><input type="text" id="wEarnCap" inputmode="decimal" autocomplete="off" placeholder="1,000,000"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="wEarnR2">Rate above the limit (% p.a.)</label><input type="text" id="wEarnR2" inputmode="decimal" autocomplete="off" placeholder="3.75"></div>
+                <div class="field"><label for="wEarnWht">Withholding tax (%)</label><input type="text" id="wEarnWht" inputmode="decimal" autocomplete="off" placeholder="20"></div>
+              </div>
+              <div class="field"><label for="wEarnMode">Higher rate applies to</label><select id="wEarnMode"><option value="tier">Only the part above the limit</option><option value="whole">The whole balance</option></select></div>
+              <small class="hint" id="wEarnH">Every finished day adds two entries to this account: the interest earned on that day’s closing balance (rate ÷ 365) and the withholding tax taken from it. Interest is added to the balance, so it compounds daily. Pick an earlier start date to back-fill past days from your recorded balances. Rate changes apply to days not yet posted.</small>
+            </div>
+          </div>
           <label class="chk"><input type="checkbox" id="wShow" checked><span>Show on the dashboard</span></label>
           <label class="chk"><input type="checkbox" id="wInRep" checked><span>Include in reports, net worth and “All ledgers”</span></label>
           <p class="err" id="wErr" role="alert"></p>
@@ -3073,13 +3092,13 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var w = wmap[id]; if (!w) return;
     wEditId = id; $("#wName").value = w.name; $("#wType").value = isCredit(w) ? "Credit card" : w.type; ensureOpt("#wCur", w.cur); $("#wCur").value = w.cur; $("#wOpen").value = isCredit(w) ? (w.opening ? -w.opening : "") : (w.opening || ""); $("#wLast4").value = w.last4 || ""; $("#wExp").value = w.exp || ""; setWIcon(w.icon); toggleWIcoPanel(false);
     $("#wLimit").value = w.limit || ""; $("#wStmt").value = w.stmt || ""; $("#wDue").value = w.due || ""; updateWType(); $("#wFormTitle").textContent = "Edit account"; $("#wAdd").textContent = "Save changes"; $("#wDel").hidden = false; $("#wErr").textContent = "";
-    fillWLedger(w.ledger || "main"); $("#wShow").checked = !w.hidden; $("#wInRep").checked = !w.noRep;
+    fillWLedger(w.ledger || "main"); $("#wShow").checked = !w.hidden; $("#wInRep").checked = !w.noRep; earnFill(w.earn);
   }
   function cancelWalletEdit() {
     wEditId = null; $("#wFormTitle").textContent = "Add account"; $("#wAdd").textContent = "Add account"; $("#wDel").hidden = true;
     setWIcon(""); toggleWIcoPanel(false); $("#wName").value = ""; $("#wOpen").value = ""; $("#wLast4").value = ""; $("#wExp").value = ""; $("#wErr").textContent = ""; $("#wDel").textContent = "Delete account"; $("#wDel").classList.remove("arm");
     $("#wType").value = "Bank"; $("#wLimit").value = ""; $("#wStmt").value = ""; $("#wDue").value = ""; updateWType(); $("#wCur").value = state.disp in CUR ? state.disp : "PHP"; $("#wAdd").disabled = false;
-    fillWLedger(writeLedger()); $("#wShow").checked = true; $("#wInRep").checked = true;
+    fillWLedger(writeLedger()); $("#wShow").checked = true; $("#wInRep").checked = true; earnFill(null);
   }
   /* popup for adding and editing accounts */
   var acctDlg = $("#acctDlg"), dlgId = null;
@@ -3280,7 +3299,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       var hpk = histBulk.mode && histBulk.pick[t.id];
       var hlead = histBulk.mode ? '<label class="apick"><input type="checkbox" data-pickbox aria-label="Select transaction"' + (hpk ? " checked" : "") + '></label>' : '<span class="aic" style="--tc:' + col + '">' + svgi(AIC[t.kind]) + "</span>";
       html += '<div class="act' + (hpk ? " sel" : "") + '"' + (histBulk.mode ? "" : ' role="button" tabindex="0" title="Click to edit this transaction"') + ' data-hid="' + esc(t.id) + '">' + hlead + "<div><span>" + txTitle(t) + "</span>" +
-        (t.date > todayStr ? '<span class="rec" title="Scheduled: posts to your balance on this date">Scheduled</span>' : "") + (t.rid ? '<span class="rec" title="Posted automatically by a recurring item" aria-label="Recurring">↻</span>' : "") + '<div class="note">' + sub + '</div></div><span class="amt ' + ac + '">' + amt + "</span>" + SWBTN + "</div>";
+        (t.date > todayStr ? '<span class="rec" title="Scheduled: posts to your balance on this date">Scheduled</span>' : "") + (t.rid ? '<span class="rec" title="Posted automatically by a recurring item" aria-label="Recurring">↻</span>' : "") + (t.auto ? '<span class="rec" title="Posted automatically: daily interest" aria-label="Daily interest">%</span>' : "") + '<div class="note">' + sub + '</div></div><span class="amt ' + ac + '">' + amt + "</span>" + SWBTN + "</div>";
     });
     if (more > 0) html += '<div class="hmore"><button type="button" class="btn sm" data-hmore>Show ' + Math.min(HIST_STEP, more) + " more</button></div>";
     renderBulk(histBulk, $("#aHistBulk"), $("#aHistSel"));
@@ -3456,6 +3475,117 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       .then(function () { return Promise.all(ups.map(function (u) { return patch("r", u.id, { last: u.last }); })); })
       .then(function () { recBusy = false; }, function () { recBusy = false; });
   }
+  /* ===== Daily interest on savings accounts (MariBank / SeaBank style) =====
+     Each finished day posts two entries dated that day: the interest earned on the day's closing balance (rate / 365) and the withholding tax taken from it.
+     Entry ids are fixed (account + date), so a repeat run, or a second device, can never double-post. Interest joins the balance, so it compounds daily. */
+  function earnMari() { return { r1: 3.25, cap: 1000000, r2: 3.75, wht: 20 }; } /* MariBank PH (formerly SeaBank), as announced January 2026 - edit in the account form if it changes */
+  var earnBusy = false;
+  /* EARN-ENGINE-START */
+  function earnR2(e) { var v = Number(e.r2); return e.r2 === "" || e.r2 == null || !isFinite(v) ? (Number(e.r1) || 0) : v; }
+  function earnGross(bal, e) { /* interest for ONE day on a closing balance */
+    if (!(bal > 0)) return 0;
+    var r1 = Number(e.r1) || 0, r2 = earnR2(e), cap = Number(e.cap) > 0 ? Number(e.cap) : Infinity, y;
+    if (bal <= cap) y = bal * r1 / 100;
+    else if (e.mode === "whole") y = bal * r2 / 100;
+    else y = (cap * r1 + (bal - cap) * r2) / 100;
+    return y / 365;
+  }
+  /* Works out the days still to post for one account, up to and including `upto` (yesterday). Pure: it only reads. */
+  function earnPlan(w, txs, upto) {
+    var e = w && w.earn; if (!e || !e.on) return null;
+    var first = e.from || "", last = e.last || "";
+    if (last && addDays(last, 1) > first) first = addDays(last, 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(first) || first > upto) return { out: [] };
+    var ev = [], have = {};
+    txs.forEach(function (t) {
+      if (!t || typeof t.date !== "string" || typeof t.amount !== "number" || !isFinite(t.amount)) return;
+      if (t.id) have[t.id] = 1;
+      if (t.wallet === w.id) { if (t.kind === "in") ev.push([t.date, t.amount]); else if (t.kind === "out" || t.kind === "xfer") ev.push([t.date, -t.amount]); }
+      else if (t.kind === "xfer" && t.to === w.id) ev.push([t.date, Number(t.toAmount) || 0]);
+    });
+    ev.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+    var bal = Number(w.opening) || 0, i = 0, out = [], d = first, n = 0, wht = Number(e.wht) || 0, cap = Number(e.cap) > 0 ? Number(e.cap) : Infinity;
+    for (; d <= upto && n < 4000; d = addDays(d, 1), n++) {
+      while (i < ev.length && ev[i][0] <= d) bal += ev[i++][1];
+      if (have["i_" + w.id + "_" + d]) continue; /* already posted (or posted then deleted by you on purpose): leave it alone */
+      var g = rnd(earnGross(bal, e), w.cur);
+      if (!(g > 0)) continue;
+      var tax = rnd(g * wht / 100, w.cur);
+      out.push({ date: d, gross: g, tax: tax, bal: bal, over: bal > cap });
+      bal += g - tax;
+    }
+    return { out: out };
+  }
+  /* EARN-ENGINE-END */
+  function earnTxs(w, o, ts) {
+    var e = w.earn, f = function (x) { return String(Math.round(x * 1000) / 1000) + "%"; }, r2 = earnR2(e),
+      rt = o.over ? (e.mode === "whole" ? f(r2) : f(Number(e.r1) || 0) + " / " + f(r2)) : f(Number(e.r1) || 0), base = { to: "", toAmount: 0, pay: "Bank transfer", payee: "", labels: "interest", wallet: w.id, date: o.date };
+    var a = Object.assign({ id: "i_" + w.id + "_" + o.date, kind: "in", amount: o.gross, cat: "Interest and Dividends", sub: "", note: "Daily interest on " + money(o.bal, w.cur) + " at " + rt + " p.a.", auto: "int", createdAt: ts }, base);
+    if (!(o.tax > 0)) return [a];
+    return [a, Object.assign({ id: "i_" + w.id + "_" + o.date + "_tax", kind: "out", amount: o.tax, cat: "Financial Expense", sub: "Taxes", note: (Number(e.wht) || 0) + "% withholding tax on interest", auto: "tax", createdAt: ts + 1 }, base)];
+  }
+  function runEarn() {
+    if (!state.loaded || earnBusy) return;
+    var upto = addDays(todayStr, -1), jobs = [], all = [], days = 0, stamp = Date.now();
+    RAW.wallets.forEach(function (w) {
+      var e = w && w.earn; if (!e || !e.on || (e.last && e.last >= upto)) return;
+      var p = earnPlan(w, RAW.tx, upto); if (!p) return;
+      p.out.forEach(function (o) { earnTxs(w, o, stamp + all.length).forEach(function (t) { all.push(t); }); days++; });
+      jobs.push(w);
+    });
+    if (!jobs.length) return;
+    var done = function () { earnBusy = false; if (days > 1) setStatus("Posted daily interest for " + days + " days."); };
+    earnBusy = true;
+    if (state.col && state.wcol) {
+      Promise.all(all.map(function (t) { return put("t", t); })).then(function (r) {
+        if (r.some(function (x) { return !x; })) throw 0; /* a write failed: keep the old marker so the next run retries */
+        return Promise.all(jobs.map(function (w) { return patch("w", w.id, { earn: Object.assign({}, w.earn, { last: upto }) }); }));
+      }).then(done, function () { earnBusy = false; });
+    } else {
+      all.forEach(function (t) { RAW.tx.push(t); });
+      jobs.forEach(function (w) { w.earn = Object.assign({}, w.earn, { last: upto }); });
+      saveLocal(); bumpView(); earnBusy = false; render(); done();
+    }
+  }
+  /* Account form: the "Earns daily interest" block */
+  function earnVis() {
+    var t = $("#wType").value, can = t === "Bank" || t === "Savings" || t === "E-wallet";
+    $("#wEarnBox").hidden = !can; $("#wEarnFields").hidden = !(can && $("#wEarnOn").checked);
+  }
+  function earnPresetSync() {
+    var m = earnMari(), same = Number($("#wEarnR1").value) === m.r1 && Number(String($("#wEarnCap").value).replace(/,/g, "")) === m.cap && Number($("#wEarnR2").value) === m.r2 && Number($("#wEarnWht").value) === m.wht && $("#wEarnMode").value === "tier";
+    $("#wEarnPreset").value = same ? "mari" : "custom";
+  }
+  function earnFill(e) {
+    var s = e || earnMari();
+    $("#wEarnOn").checked = !!(e && e.on);
+    $("#wEarnR1").value = s.r1; $("#wEarnCap").value = Number(s.cap) > 0 ? s.cap : ""; $("#wEarnR2").value = s.r2 == null ? "" : s.r2; $("#wEarnWht").value = s.wht;
+    $("#wEarnMode").value = e && e.mode === "whole" ? "whole" : "tier";
+    $("#wEarnFrom").value = e && e.on && e.from ? e.from : todayStr;
+    earnPresetSync(); earnVis();
+  }
+  function earnFromForm(cur, ex) {
+    var t = $("#wType").value, can = t === "Bank" || t === "Savings" || t === "E-wallet";
+    if (!can || !$("#wEarnOn").checked) return { has: !!ex, earn: ex ? Object.assign({}, ex, { on: false }) : null };
+    var num = function (x) { x = String(x || "").trim().replace(",", "."); return x === "" ? NaN : Number(x); };
+    var r1 = num($("#wEarnR1").value), r2t = $("#wEarnR2").value.trim(), r2 = r2t === "" ? r1 : num(r2t), wt = $("#wEarnWht").value.trim(), wht = wt === "" ? 0 : num(wt),
+      ct = $("#wEarnCap").value.trim(), cap = ct === "" ? 0 : evalExpr(ct, cur), from = $("#wEarnFrom").value;
+    if (!(r1 >= 0 && r1 <= 100)) return { err: "Enter the interest rate as a percentage from 0 to 100." };
+    if (!(r2 >= 0 && r2 <= 100)) return { err: "Enter the rate above the limit as a percentage from 0 to 100." };
+    if (!(wht >= 0 && wht <= 100)) return { err: "Enter the withholding tax as a percentage from 0 to 100." };
+    if (!(cap >= 0)) return { err: "The balance limit must be a number." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return { err: "Pick the date interest starts from." };
+    var keep = ex && ex.on && ex.last && from >= (ex.from || "");
+    return { has: true, earn: { on: true, r1: r1, cap: cap, r2: r2, wht: wht, mode: $("#wEarnMode").value === "whole" ? "whole" : "tier", from: from, last: keep ? ex.last : addDays(from, -1) } };
+  }
+  $("#wEarnOn").addEventListener("change", earnVis);
+  $("#wEarnPreset").addEventListener("change", function () {
+    if (this.value !== "mari") return;
+    $("#wEarnR1").value = earnMari().r1; $("#wEarnCap").value = earnMari().cap; $("#wEarnR2").value = earnMari().r2; $("#wEarnWht").value = earnMari().wht; $("#wEarnMode").value = "tier";
+  });
+  ["#wEarnR1", "#wEarnCap", "#wEarnR2", "#wEarnWht"].forEach(function (q) { $(q).addEventListener("input", earnPresetSync); });
+  $("#wEarnMode").addEventListener("change", earnPresetSync);
+  earnFill(null);
   function setRType(t) {
     rType = t; var w = wmap[dlgId]; if (!w) return;
     var rep = t === "repeat", ins = t === "installment", sub = t === "subscription";
@@ -3659,6 +3789,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#wCardBox").hidden = !c;
     $("#wOpenL").textContent = c ? "Amount owed now" : "Opening balance";
     $("#wOpenH").textContent = c ? "Enter what you owe as a positive number." : "Use a minus if the account is overdrawn.";
+    earnVis();
   }
   $("#wType").addEventListener("change", updateWType);
   function payCard(id) {
@@ -3692,6 +3823,9 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (sd < 0 || sd > 31 || dd < 0 || dd > 31) { err.textContent = "Statement and due days must be between 1 and 31."; return; }
       o.limit = rnd(lim, cur); o.stmt = sd; o.due = dd;
     } else { o.limit = 0; o.stmt = 0; o.due = 0; }
+    var eo = earnFromForm(cur, wEditId && wmap[wEditId] ? wmap[wEditId].earn : null);
+    if (eo.err) { err.textContent = eo.err; return; }
+    if (eo.has) o.earn = eo.earn;
     $("#wAdd").disabled = true;
     if (wEditId) {
       var id = wEditId, prevL = "main";
@@ -5502,7 +5636,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       var col = t.kind === "xfer" ? "var(--c6)" : colorVar(t.cat), on = !actBulk.mode && t.id === actSel, pk = actBulk.mode && actBulk.pick[t.id];
       var lead = actBulk.mode ? '<label class="apick"><input type="checkbox" data-pickbox aria-label="Select transaction"' + (pk ? " checked" : "") + '></label>' : '<span class="aic" style="--tc:' + col + '" title="' + esc(t.kind === "xfer" ? "Transfer" : t.cat || "Other") + '">' + svgi(AIC[t.kind]) + '</span>';
       html += '<div class="act' + (on || pk ? " sel" : "") + '" data-id="' + esc(t.id) + '">' + lead + '<div><button type="button" class="linkbtn plain" data-pick="' + esc(t.id) + '" aria-expanded="' + on + '">' + txTitle(t) + "</button>" +
-        (t.date > todayStr ? '<span class="rec" title="Scheduled: posts to your balance on this date">Scheduled</span>' : "") + (t.rid ? '<span class="rec" title="Posted automatically by a recurring item" aria-label="Recurring">↻</span>' : "") + '<div class="note">' + sub + "</div></div>" +
+        (t.date > todayStr ? '<span class="rec" title="Scheduled: posts to your balance on this date">Scheduled</span>' : "") + (t.rid ? '<span class="rec" title="Posted automatically by a recurring item" aria-label="Recurring">↻</span>' : "") + (t.auto ? '<span class="rec" title="Posted automatically: daily interest" aria-label="Daily interest">%</span>' : "") + '<div class="note">' + sub + "</div></div>" +
         '<span class="amt ' + ac + '">' + amt + "</span>" + SWBTN + "</div>";
       if (on) html += '<div class="actrow"><button type="button" class="btn sm" data-aedit="' + esc(t.id) + '">Edit</button><button type="button" class="btn sm" data-adel="' + esc(t.id) + '">Delete</button></div>';
     });
@@ -6432,6 +6566,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     else if (state.view === "rec") renderRecList();
     else { renderRates(); applyRatesLayout(); if (mkSub === "calendar") tcRender(); }
     runRecurring();
+    runEarn();
   }
   function showView(v) {
     if (v === "cal") v = "dash";
