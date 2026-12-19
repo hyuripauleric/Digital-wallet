@@ -2127,12 +2127,9 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
             <div class="row2" style="margin-top:10px"><div class="field"><label for="wStmt">Statement day (1-31)</label><input type="text" id="wStmt" inputmode="numeric" maxlength="2" placeholder="e.g. 15" autocomplete="off"></div><div class="field"><label for="wDue">Payment due day (1-31)</label><input type="text" id="wDue" inputmode="numeric" maxlength="2" placeholder="e.g. 5" autocomplete="off"></div></div>
           </div>
           <div id="wEarnBox" hidden>
-            <label class="chk"><input type="checkbox" id="wEarnOn"><span>Earns daily interest</span></label>
+            <label class="chk"><input type="checkbox" id="wEarnOn"><span>MariBank daily interest and withholding tax</span></label>
             <div id="wEarnFields" hidden>
-              <div class="row2">
-                <div class="field"><label for="wEarnPreset">Rates</label><select id="wEarnPreset"><option value="mari">MariBank (formerly SeaBank)</option><option value="custom">Custom</option></select></div>
-                <div class="field"><label for="wEarnFrom">Start date</label><input type="date" id="wEarnFrom"></div>
-              </div>
+              <div class="field"><label for="wEarnFrom">Start date</label><input type="date" id="wEarnFrom"></div>
               <div class="row2">
                 <div class="field"><label for="wEarnR1">Rate up to the limit (% p.a.)</label><input type="text" id="wEarnR1" inputmode="decimal" autocomplete="off" placeholder="3.25"></div>
                 <div class="field"><label for="wEarnCap">Balance limit</label><input type="text" id="wEarnCap" inputmode="decimal" autocomplete="off" placeholder="1,000,000"></div>
@@ -2142,7 +2139,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
                 <div class="field"><label for="wEarnWht">Withholding tax (%)</label><input type="text" id="wEarnWht" inputmode="decimal" autocomplete="off" placeholder="20"></div>
               </div>
               <div class="field"><label for="wEarnMode">Higher rate applies to</label><select id="wEarnMode"><option value="tier">Only the part above the limit</option><option value="whole">The whole balance</option></select></div>
-              <small class="hint" id="wEarnH">Every finished day adds two entries to this account: the interest earned on that day’s closing balance (rate ÷ 365) and the withholding tax taken from it. Interest is added to the balance, so it compounds daily. Pick an earlier start date to back-fill past days from your recorded balances. Rate changes apply to days not yet posted.</small>
+              <small class="hint" id="wEarnH">Every finished day adds two entries to this account: the interest earned on that day’s closing balance (rate ÷ 365) and the 20% withholding tax taken from it. Interest is added to the balance, so it compounds daily. The rates are MariBank’s current ones; update them here if MariBank changes them (new rates apply to days not yet posted). Pick an earlier start date to back-fill past days from your recorded balances.</small>
             </div>
           </div>
           <label class="chk"><input type="checkbox" id="wShow" checked><span>Show on the dashboard</span></label>
@@ -3041,7 +3038,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#wIcoLbl").textContent = !wIcon ? (nameIcon($("#wName").value) ? WICO[nameIcon($("#wName").value)].n + " (auto)" : "Default for type") : wIcon.indexOf("data:image/") === 0 ? "Your image" : (WICO[wIcon] ? WICO[wIcon].n : "Default for type");
     $("#wIcoClr").hidden = !wIcon;
   }
-  function setWIcon(v) { wIcon = v || ""; updWIco(); }
+  function setWIcon(v) { wIcon = v || ""; updWIco(); earnAuto(); }
   function renderWIcoGrid() {
     var q = $("#wIcoQ").value.trim().toLowerCase(), out = "";
     function btn(key, label) { return '<button type="button" data-ico="' + esc(key) + '" aria-pressed="' + (wIcon === key) + '">' + iconSpan(key, true) + '<span class="t">' + esc(label) + "</span></button>"; }
@@ -3548,13 +3545,19 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     }
   }
   /* Account form: the "Earns daily interest" block */
+  var earnTouched = false;
+  /* the feature is for MariBank (formerly SeaBank) accounts only: picked by its icon or by the account name */
+  function earnIsMari() {
+    var t = $("#wType").value, n = $("#wName").value, k = iconKey({ icon: wIcon, name: n });
+    return t !== "Credit card" && (k === "b:maribank" || k === "b:seabank" || nameIcon(n) === "b:maribank");
+  }
   function earnVis() {
-    var t = $("#wType").value, can = t === "Bank" || t === "Savings" || t === "E-wallet";
+    var can = earnIsMari();
     $("#wEarnBox").hidden = !can; $("#wEarnFields").hidden = !(can && $("#wEarnOn").checked);
   }
-  function earnPresetSync() {
-    var m = earnMari(), same = Number($("#wEarnR1").value) === m.r1 && Number(String($("#wEarnCap").value).replace(/,/g, "")) === m.cap && Number($("#wEarnR2").value) === m.r2 && Number($("#wEarnWht").value) === m.wht && $("#wEarnMode").value === "tier";
-    $("#wEarnPreset").value = same ? "mari" : "custom";
+  function earnAuto() { /* a new account that is clearly MariBank starts with the interest switched on */
+    if (!wEditId && !earnTouched && earnIsMari() && !$("#wEarnOn").checked) $("#wEarnOn").checked = true;
+    earnVis();
   }
   function earnFill(e) {
     var s = e || earnMari();
@@ -3562,11 +3565,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#wEarnR1").value = s.r1; $("#wEarnCap").value = Number(s.cap) > 0 ? s.cap : ""; $("#wEarnR2").value = s.r2 == null ? "" : s.r2; $("#wEarnWht").value = s.wht;
     $("#wEarnMode").value = e && e.mode === "whole" ? "whole" : "tier";
     $("#wEarnFrom").value = e && e.on && e.from ? e.from : todayStr;
-    earnPresetSync(); earnVis();
+    earnTouched = false; earnVis();
   }
   function earnFromForm(cur, ex) {
-    var t = $("#wType").value, can = t === "Bank" || t === "Savings" || t === "E-wallet";
-    if (!can || !$("#wEarnOn").checked) return { has: !!ex, earn: ex ? Object.assign({}, ex, { on: false }) : null };
+    if (!earnIsMari() || !$("#wEarnOn").checked) return { has: !!ex, earn: ex ? Object.assign({}, ex, { on: false }) : null };
     var num = function (x) { x = String(x || "").trim().replace(",", "."); return x === "" ? NaN : Number(x); };
     var r1 = num($("#wEarnR1").value), r2t = $("#wEarnR2").value.trim(), r2 = r2t === "" ? r1 : num(r2t), wt = $("#wEarnWht").value.trim(), wht = wt === "" ? 0 : num(wt),
       ct = $("#wEarnCap").value.trim(), cap = ct === "" ? 0 : evalExpr(ct, cur), from = $("#wEarnFrom").value;
@@ -3578,13 +3580,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var keep = ex && ex.on && ex.last && from >= (ex.from || "");
     return { has: true, earn: { on: true, r1: r1, cap: cap, r2: r2, wht: wht, mode: $("#wEarnMode").value === "whole" ? "whole" : "tier", from: from, last: keep ? ex.last : addDays(from, -1) } };
   }
-  $("#wEarnOn").addEventListener("change", earnVis);
-  $("#wEarnPreset").addEventListener("change", function () {
-    if (this.value !== "mari") return;
-    $("#wEarnR1").value = earnMari().r1; $("#wEarnCap").value = earnMari().cap; $("#wEarnR2").value = earnMari().r2; $("#wEarnWht").value = earnMari().wht; $("#wEarnMode").value = "tier";
-  });
-  ["#wEarnR1", "#wEarnCap", "#wEarnR2", "#wEarnWht"].forEach(function (q) { $(q).addEventListener("input", earnPresetSync); });
-  $("#wEarnMode").addEventListener("change", earnPresetSync);
+  $("#wEarnOn").addEventListener("change", function () { earnTouched = true; earnVis(); });
+  $("#wName").addEventListener("input", earnAuto);
   earnFill(null);
   function setRType(t) {
     rType = t; var w = wmap[dlgId]; if (!w) return;
