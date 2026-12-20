@@ -5452,7 +5452,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     }
     function ecb() { return load("https://api.frankfurter.dev/v1").catch(function () { return load("https://api.frankfurter.app"); }).then(function (o) { return { R: Object.assign({ USD: 1 }, o.n.rates), P: o.p ? Object.assign({ USD: 1 }, o.p.rates) : null, d: o.n.date }; }); }
     function erapi() { return get("https://open.er-api.com/v6/latest/USD").then(function (j) { if (j.result !== "success") throw new Error("bad"); return { R: Object.assign({ USD: 1 }, j.rates), P: null, d: new Date().toISOString().slice(0, 10) }; }); }
-    /* third source, only for the daily change of pairs the ECB has no history for (gold, silver, other currencies): yesterday's and today's table from the same free daily dataset */
+    /* daily-change source for every pair, metals included: yesterday's and today's table from the same free daily dataset (the ECB is the backup) */
     function cdnGet(tag) { var u = "/v1/currencies/usd.json"; return get("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@" + tag + u).catch(function () { return get("https://" + tag + ".currency-api.pages.dev" + u); }); }
     function cdn() {
       return cdnGet("latest").then(function (n) {
@@ -5471,11 +5471,12 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         var src = /^[A-Z]{6}$/.test(sym) ? (E && E.R[a] && E.R[c] ? E : A && A.R[a] && A.R[c] ? A : null) : null;
         if (!src) { if (MKX.extra.indexOf(sym) >= 0) { miss.push(sym); MKM[sym] = 1; } return; }
         var px = src.R[c] / src.R[a], ch = null; delete MKM[sym];
-        if (src === E && E.P && E.P[a] && E.P[c]) ch = (px / (E.P[c] / E.P[a]) - 1) * 100;
-        if (ch == null && C && C.P) {
+        /* daily change, in order: the daily-history source (covers metals and most currencies), then the ECB, then your own saved prices below */
+        if (C && C.P) {
           var ka = a.toLowerCase(), kc = c.toLowerCase();
           if (C.N[ka] > 0 && C.N[kc] > 0 && C.P[ka] > 0 && C.P[kc] > 0) ch = ((C.N[kc] / C.N[ka]) / (C.P[kc] / C.P[ka]) - 1) * 100;
         }
+        if (ch == null && src === E && E.P && E.P[a] && E.P[c]) ch = (px / (E.P[c] / E.P[a]) - 1) * 100;
         var bc = mkBase(sym, px, src.d); if (ch == null) ch = bc;
         q[sym] = { p: px, c: ch, dp: /^XA[UG]/.test(sym) ? 2 : px >= 100 ? 3 : px >= 10 ? 4 : 5 };
         if (src === E || ch != null) q[sym].src = "ecb";
