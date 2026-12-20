@@ -2127,7 +2127,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
             <div class="row2" style="margin-top:10px"><div class="field"><label for="wStmt">Statement day (1-31)</label><input type="text" id="wStmt" inputmode="numeric" maxlength="2" placeholder="e.g. 15" autocomplete="off"></div><div class="field"><label for="wDue">Payment due day (1-31)</label><input type="text" id="wDue" inputmode="numeric" maxlength="2" placeholder="e.g. 5" autocomplete="off"></div></div>
           </div>
           <div id="wEarnBox" hidden>
-            <label class="chk"><input type="checkbox" id="wEarnOn"><span>MariBank daily interest and withholding tax</span></label>
+            <label class="chk"><input type="checkbox" id="wEarnOn"><span>MariBank daily interest and withholding tax (on by default)</span></label>
             <div id="wEarnFields" hidden>
               <div class="field"><label for="wEarnFrom">Start date</label><input type="date" id="wEarnFrom"></div>
               <div class="row2">
@@ -3089,7 +3089,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var w = wmap[id]; if (!w) return;
     wEditId = id; $("#wName").value = w.name; $("#wType").value = isCredit(w) ? "Credit card" : w.type; ensureOpt("#wCur", w.cur); $("#wCur").value = w.cur; $("#wOpen").value = isCredit(w) ? (w.opening ? -w.opening : "") : (w.opening || ""); $("#wLast4").value = w.last4 || ""; $("#wExp").value = w.exp || ""; setWIcon(w.icon); toggleWIcoPanel(false);
     $("#wLimit").value = w.limit || ""; $("#wStmt").value = w.stmt || ""; $("#wDue").value = w.due || ""; updateWType(); $("#wFormTitle").textContent = "Edit account"; $("#wAdd").textContent = "Save changes"; $("#wDel").hidden = false; $("#wErr").textContent = "";
-    fillWLedger(w.ledger || "main"); $("#wShow").checked = !w.hidden; $("#wInRep").checked = !w.noRep; earnFill(w.earn);
+    fillWLedger(w.ledger || "main"); $("#wShow").checked = !w.hidden; $("#wInRep").checked = !w.noRep; earnFill(w.earn || (earnMariLike(w.name, w.icon, w.type) ? earnDefaultOn() : null));
   }
   function cancelWalletEdit() {
     wEditId = null; $("#wFormTitle").textContent = "Add account"; $("#wAdd").textContent = "Add account"; $("#wDel").hidden = true;
@@ -3108,7 +3108,13 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     histKind = "all"; histLimit = HIST_STEP; histBulk.mode = false; histBulk.pick = {}; histBulk.arm = false;
     if (!acctDlg.open) acctDlg.showModal();
     renderAcctHist();
-    if (ex && (tab || "tx") === "tx") $("#aAmt").focus(); else $("#wName").focus();
+    acctFocus(ex && (tab || "tx") === "tx" ? $("#aAmt") : $("#wName"));
+  }
+  /* on a phone or tablet, focusing a field pops the keyboard up the moment an account opens; keep it closed until a field is tapped. On a computer the field is still focused, so you can type straight away. */
+  function acctFocus(el) {
+    var touch = false; try { touch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (x) {}
+    if (!touch) { el.focus(); return; }
+    acctDlg.tabIndex = -1; acctDlg.style.outline = "none"; acctDlg.focus({ preventScroll: true });
   }
   function setAcctTab(tab) {
     var add = tab === "add", tx = tab === "tx" && !!wmap[dlgId];
@@ -3119,8 +3125,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#wFormTitle").textContent = tx ? "New transaction" : add ? "Add account" : "Account maintenance";
     if (tx) resetAcctTx();
   }
-  $("#aTabTx").addEventListener("click", function () { setAcctTab("tx"); $("#aAmt").focus(); });
-  $("#aTabAcct").addEventListener("click", function () { setAcctTab("acct"); $("#wName").focus(); });
+  $("#aTabTx").addEventListener("click", function () { setAcctTab("tx"); acctFocus($("#aAmt")); });
+  $("#aTabAcct").addEventListener("click", function () { setAcctTab("acct"); acctFocus($("#wName")); });
   $("#aCancel").addEventListener("click", function () { closeAcctDlg(); });
   function aKind() { return $("#aXfer").checked ? "xfer" : $("#aAdj").checked ? "adj" : $("#aIn").checked ? "in" : "out"; }
   function resetAcctTx() {
@@ -3523,21 +3529,33 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   }
   function runEarn() {
     if (!state.loaded || earnBusy) return;
-    var upto = addDays(todayStr, -1), jobs = [], all = [], days = 0, stamp = Date.now();
+    var upto = addDays(todayStr, -1), jobs = [], fresh = [], all = [], days = 0, stamp = Date.now();
+    /* RAW holds the accounts of every ledger, so each ledger is covered whichever one is on screen */
     RAW.wallets.forEach(function (w) {
-      var e = w && w.earn; if (!e || !e.on || (e.last && e.last >= upto)) return;
+      if (!w) return;
+      var e = w.earn, isNew = false;
+      if (e == null) { /* never set up: every MariBank / SeaBank account gets it by default */
+        if (!earnMariLike(w.name, w.icon, w.type)) return;
+        w.earn = e = earnDefaultOn(); isNew = true; fresh.push(w);
+      }
+      if (!e.on) return; /* switched off on purpose in the account form */
+      if (!isNew && e.last && e.last >= upto) return;
       var p = earnPlan(w, RAW.tx, upto); if (!p) return;
       p.out.forEach(function (o) { earnTxs(w, o, stamp + all.length).forEach(function (t) { all.push(t); }); days++; });
       jobs.push(w);
     });
     if (!jobs.length) return;
-    var done = function () { earnBusy = false; if (days > 1) setStatus("Posted daily interest for " + days + " days."); };
+    var done = function () {
+      earnBusy = false;
+      if (fresh.length) setStatus("Daily MariBank interest and 20% tax is now on for " + fresh.length + (fresh.length > 1 ? " accounts" : " account") + ". The first entries post tomorrow.");
+      else if (days > 1) setStatus("Posted daily interest for " + days + " days.");
+    };
     earnBusy = true;
     if (state.col && state.wcol) {
       Promise.all(all.map(function (t) { return put("t", t); })).then(function (r) {
         if (r.some(function (x) { return !x; })) throw 0; /* a write failed: keep the old marker so the next run retries */
         return Promise.all(jobs.map(function (w) { return patch("w", w.id, { earn: Object.assign({}, w.earn, { last: upto }) }); }));
-      }).then(done, function () { earnBusy = false; });
+      }).then(done, function () { fresh.forEach(function (w) { delete w.earn; }); earnBusy = false; });
     } else {
       all.forEach(function (t) { RAW.tx.push(t); });
       jobs.forEach(function (w) { w.earn = Object.assign({}, w.earn, { last: upto }); });
@@ -3547,10 +3565,14 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   /* Account form: the "Earns daily interest" block */
   var earnTouched = false;
   /* the feature is for MariBank (formerly SeaBank) accounts only: picked by its icon or by the account name */
-  function earnIsMari() {
-    var t = $("#wType").value, n = $("#wName").value, k = iconKey({ icon: wIcon, name: n });
-    return t !== "Credit card" && (k === "b:maribank" || k === "b:seabank" || nameIcon(n) === "b:maribank");
+  function earnMariLike(name, icon, type) {
+    if (type === "Credit card" || type === "Card") return false;
+    var k = iconKey({ icon: icon, name: name });
+    return k === "b:maribank" || k === "b:seabank" || nameIcon(name) === "b:maribank";
   }
+  function earnIsMari() { return earnMariLike($("#wName").value, wIcon, $("#wType").value); }
+  /* standard setup for every MariBank / SeaBank account: on, current MariBank rates, starting today (first entries post tomorrow) */
+  function earnDefaultOn() { return Object.assign(earnMari(), { on: true, mode: "tier", from: todayStr, last: addDays(todayStr, -1) }); }
   function earnVis() {
     var can = earnIsMari();
     $("#wEarnBox").hidden = !can; $("#wEarnFields").hidden = !(can && $("#wEarnOn").checked);
@@ -3568,7 +3590,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     earnTouched = false; earnVis();
   }
   function earnFromForm(cur, ex) {
-    if (!earnIsMari() || !$("#wEarnOn").checked) return { has: !!ex, earn: ex ? Object.assign({}, ex, { on: false }) : null };
+    if (!earnIsMari()) return { has: !!ex, earn: ex ? Object.assign({}, ex, { on: false }) : null };
+    if (!$("#wEarnOn").checked) return { has: true, earn: Object.assign({}, ex || earnMari(), { on: false }) }; /* remembered, so it is not switched back on by default */
     var num = function (x) { x = String(x || "").trim().replace(",", "."); return x === "" ? NaN : Number(x); };
     var r1 = num($("#wEarnR1").value), r2t = $("#wEarnR2").value.trim(), r2 = r2t === "" ? r1 : num(r2t), wt = $("#wEarnWht").value.trim(), wht = wt === "" ? 0 : num(wt),
       ct = $("#wEarnCap").value.trim(), cap = ct === "" ? 0 : evalExpr(ct, cur), from = $("#wEarnFrom").value;
