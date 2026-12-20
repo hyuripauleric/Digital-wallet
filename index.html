@@ -584,7 +584,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 :is(#dCards, #dOther) .acct{ cursor: pointer; user-select: none; -webkit-user-select: none; }
 #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { width: min(520px, calc(100vw - 28px)); max-height: calc(100vh - 28px); padding: 18px 20px 20px; border: 1px solid var(--glass-line); border-radius: 22px; color: var(--ink); background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02)), var(--surface); box-shadow: inset 0 1px 0 var(--edge), 0 30px 70px -20px rgba(0, 0, 0, 0.6); overflow: auto; }
 #acctDlg::backdrop, #txDlg::backdrop, #recDlg::backdrop, #catDlg::backdrop, #pickDlg::backdrop, #rcDlg::backdrop, #expDlg::backdrop { background: rgba(5, 10, 9, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-#acctDlg[open], #txDlg[open], #recDlg[open], #catDlg[open], #pickDlg[open], #rcDlg[open], #expDlg[open] { animation: dlgin 0.16s ease-out; } @keyframes dlgin { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+#acctDlg[open], #txDlg[open], #recDlg[open], #catDlg[open], #pickDlg[open], #rcDlg[open], #expDlg[open] { animation: dlgin 0.22s cubic-bezier(0.22, 1, 0.36, 1); } @keyframes dlgin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
 /* bulk select + delete */
 .bulkbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 8px 6px 12px; border: 1px solid var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .bulkbar .btn { flex: none; white-space: nowrap; }
@@ -1206,8 +1206,11 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--sbar, 0px));
     scroll-padding-bottom: 24px; overscroll-behavior: contain; will-change: transform;
   }
-  #acctDlg[open], #txDlg[open], #recDlg[open], #catDlg[open], #pickDlg[open], #rcDlg[open], #expDlg[open] { animation: sheetin 0.26s cubic-bezier(0.2, 0.85, 0.25, 1); }
+  #acctDlg[open], #txDlg[open], #recDlg[open], #catDlg[open], #pickDlg[open], #rcDlg[open], #expDlg[open] { animation: sheetin 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
   dialog[open]::backdrop { animation: bdin 0.2s ease-out; }
+  /* a blurred backdrop and a large soft shadow have to be redrawn on every frame of the slide-in, which made phones stutter: use a plain dim scrim and a light shadow instead */
+  #acctDlg::backdrop, #txDlg::backdrop, #recDlg::backdrop, #catDlg::backdrop, #pickDlg::backdrop, #rcDlg::backdrop, #expDlg::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 10, 9, 0.62); }
+  #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { box-shadow: inset 0 1px 0 var(--edge), 0 -10px 30px -14px rgba(0, 0, 0, 0.55); }
   dialog .dlghead { padding-top: 22px; }
   dialog .dlghead::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--muted); opacity: 0.5; }
 }
