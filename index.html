@@ -1268,14 +1268,9 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .view.vin { animation: vin2 1.1s cubic-bezier(.22, .61, .36, 1) both; }
   .view.vin .dp:not([hidden]) { animation: pin2 1.3s cubic-bezier(.22, .61, .36, 1) both; }
-  .view.vin .dp:nth-child(2) { animation-delay: .1s; } .view.vin .dp:nth-child(3) { animation-delay: .2s; } .view.vin .dp:nth-child(4) { animation-delay: .3s; }
-  .view.vin .dp:nth-child(5) { animation-delay: .4s; } .view.vin .dp:nth-child(n+6) { animation-delay: .5s; }
+    /* every panel fades in at the same moment (no stagger) */
   /* Recurring and Rates have no .dp widgets: stagger their top-level blocks the same way */
   #recView.vin > *, #ratesView.vin > * { animation: pin2 1.3s cubic-bezier(.22, .61, .36, 1) both; }
-  #recView.vin > *:nth-child(2), #ratesView.vin > *:nth-child(2) { animation-delay: .1s; }
-  #recView.vin > *:nth-child(3), #ratesView.vin > *:nth-child(3) { animation-delay: .2s; }
-  #recView.vin > *:nth-child(4), #ratesView.vin > *:nth-child(4) { animation-delay: .3s; }
-  #recView.vin > *:nth-child(n+5), #ratesView.vin > *:nth-child(n+5) { animation-delay: .4s; }
 }
 @keyframes vin2 { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pin2 { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: blur(0); } }
@@ -1287,9 +1282,6 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 @keyframes tabin { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes tabout { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
 /* ===== Tab switch: old tab fades out (.15s), new tab rises in (.4s) with a short stagger, no blur ===== */
-/* Tab switch: the old tab eases out softly, then the original slow, silky fade-in plays (vin2 / pin2 above) */
-@keyframes vout3 { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
-@media (prefers-reduced-motion: no-preference) { .view.vout { animation: vout3 .28s cubic-bezier(.22, .61, .36, 1) both; pointer-events: none; } }
 @keyframes histin { from { opacity: 0; transform: translateX(-28px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 700px) {
@@ -6673,33 +6665,18 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   }
   function showView(v, after) {
     if (v === "cal") v = "dash";
-    var prev = state.view, pe = prev && VIEWS[prev] ? $(VIEWS[prev]) : null, reduced = false;
-    try { reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (x) {}
-    Object.keys(TABS).forEach(function (k) { $(TABS[k]).setAttribute("aria-pressed", String(k === v)); });
-    /* the old tab fades out first, then the new one is built and eases in; taps during the fade-out just change the target */
-    if (showView.busy) { showView.pend = v; if (after) showView.afters.push(after); return; }
-    if (pe && prev !== v && !reduced && !pe.hidden) {
-      showView.busy = true; showView.pend = null; showView.afters = after ? [after] : []; pe.classList.add("vout");
-      setTimeout(function () {
-        pe.classList.remove("vout"); showView.busy = false;
-        var target = showView.pend || v, fns = showView.afters; showView.pend = null; showView.afters = [];
-        doShow(target, target !== prev); fns.forEach(function (f) { f(); });
-      }, 280);
-      return;
-    }
-    doShow(v, prev !== v); if (after) after();
-  }
-  function doShow(v, animate) {
     state.view = v; document.documentElement.classList.toggle("v-rates", v === "rates");
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = VIEWS[k] !== VIEWS[v]; });
     $("#rangeHost").hidden = v !== "rep";
     Object.keys(TABS).forEach(function (k) { $(TABS[k]).setAttribute("aria-pressed", String(k === v)); });
-    var vw = $(VIEWS[v]);
+    var vw = $(VIEWS[v]), nowT = Date.now();
     vw.classList.remove("vin");
-    /* build the tab first, then start the fade-in on a clean frame so the animation never stutters */
+    /* build the tab first, so every panel is already in place when the fade starts and they all animate together */
     render();
-    doShow.last = doShow.last || {};
-    if (animate !== false && Date.now() - (doShow.last[v] || 0) >= 30000) { doShow.last[v] = Date.now(); void vw.offsetWidth; vw.classList.add("vin"); clearTimeout(doShow.tm); doShow.tm = setTimeout(function () { vw.classList.remove("vin"); }, 2500); }
+    /* smooth fade-in of the tab's content, played at most once every 30 seconds per tab */
+    showView.last = showView.last || {};
+    if (nowT - (showView.last[v] || 0) >= 30000) { showView.last[v] = nowT; void vw.offsetWidth; vw.classList.add("vin"); clearTimeout(showView.tm); showView.tm = setTimeout(function () { vw.classList.remove("vin"); }, 2500); }
+    if (after) after();
   }
   /* Calendar and Report live on the dashboard now: bring a widget back if it was hidden, then scroll to it */
   function focusWidget(pid) {
