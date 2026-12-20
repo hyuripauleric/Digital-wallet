@@ -5211,7 +5211,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     { s: "USDJPY", d: "US Dollar / Japanese Yen", p: 159.3, dp: 3, c: -0.15, g: "forex", m: 1 },
     { s: "USDPHP", d: "US Dollar / Philippine Peso", p: 63.68, dp: 3, c: 0.05, g: "forex" }
   ];
-  var mkSub = "calendar", mkFilt = "all", MKX = { stocks: [], extra: [], hide: [], order: {} }, mkSorting = false, mkMsg = "", mkBusy = false, MKL = {};
+  var mkSub = "calendar", mkFilt = "all", MKX = { stocks: [], extra: [], hide: [], order: {} }, mkSorting = false, mkMsg = "", mkBusy = false, mkAgain = false, MKM = {}, MKL = {};
   try { MKL = JSON.parse(localStorage.getItem("wallet-mk-live") || "{}") || {}; } catch (e) { MKL = {}; }
   try { var _mx = JSON.parse(localStorage.getItem("wallet-mk-extra") || "null"); if (_mx && _mx.stocks) { MKX = _mx; MKX.hide = MKX.hide || []; MKX.order = MKX.order || {}; } } catch (e) {}
   function mkSave() { try { localStorage.setItem("wallet-mk-extra", JSON.stringify(MKX)); } catch (e) {} }
@@ -5244,14 +5244,14 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     $("#mkAdd").textContent = "+ Add " + (mkSub === "stocks" ? "ticker" : "pair");
     $("#mkList").innerHTML = it.length ? it.map(function (x) {
       var px = x.p == null ? "–" : x.p.toLocaleString("en-US", { minimumFractionDigits: x.dp, maximumFractionDigits: x.dp });
-      var ch = x.c == null ? '<span class="mk-chg" style="color:var(--muted)">–</span>' : '<span class="mk-chg ' + (x.c < 0 ? "loss" : "win") + '">' + (x.c < 0 ? "\u2212" : "+") + Math.abs(x.c).toFixed(2) + "%</span>";
+      var ch = x.c == null ? '<span class="mk-chg" style="color:var(--muted)">' + (x.p == null ? (MKM[x.s] ? "no data" : (mkSub === "stocks" && !(typeof MKS === "object" && MKS.key) ? "no key" : "\u2013")) : "\u2013") + '</span>' : '<span class="mk-chg ' + (x.c < 0 ? "loss" : "win") + '">' + (x.c < 0 ? "\u2212" : "+") + Math.abs(x.c).toFixed(2) + "%</span>";
       return '<li class="mk-item" data-sym="' + esc(x.s) + '"><div class="mk-del">Remove</div><div class="mk-row"><div><div class="mk-sym">' + esc(x.s) + '</div><div class="mk-desc">' + esc(x.d) + '</div></div><span class="mk-px">' + px + "</span>" + ch + '<button type="button" class="mk-grip" aria-label="Drag to reorder" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button></div></li>';
     }).join("") : '<li class="mk-empty">Nothing here yet. Use + Add to start a watchlist.</li>';
     mkSync();
   }
   $("#ratesView").addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("button") : null; if (!t) return;
-    if (t.hasAttribute("data-mk")) { mkSub = t.getAttribute("data-mk"); mkFilt = "all"; renderMarkets(); return; }
+    if (t.hasAttribute("data-mk")) { mkSub = t.getAttribute("data-mk"); mkFilt = "all"; renderMarkets(); mkAuto(); return; }
     if (t.hasAttribute("data-mf")) { mkFilt = t.getAttribute("data-mf"); renderMarkets(); return; }
     if (t.id === "mkSort") { mkSorting = !mkSorting; mkMsg = ""; mkSync(); return; }
     if (t.id === "mkRefresh") { mkRefresh(); return; }
@@ -5387,8 +5387,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     if (!MKS.key) return Promise.resolve(0);
     return Promise.all(MKX.stocks.map(function (t) {
       return fetch("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(t) + "&token=" + encodeURIComponent(MKS.key)).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j || !j.c) return 0; MKS.pc[t] = j.pc; mkTick(t, j.c, j.pc ? (j.c / j.pc - 1) * 100 : j.dp, 2); return 1;
-      }).catch(function () { return 0; });
+        if (!j || !j.c) { MKM[t] = 1; return 0; } delete MKM[t]; MKS.pc[t] = j.pc; mkTick(t, j.c, j.pc ? (j.c / j.pc - 1) * 100 : j.dp, 2); return 1;
+      }).catch(function () { MKM[t] = 1; return 0; });
     })).then(function (a) { return a.reduce(function (x, y) { return x + y; }, 0); });
   }
   function mkSetKey() {
@@ -5423,11 +5423,18 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     else if (dt === b.d) b.p = px;
     return b.pp > 0 ? (px / b.pp - 1) * 100 : null;
   }
+  /* opening Forex or Stocks loads prices that are missing or old, so a new pair or ticker never waits for a manual refresh */
+  function mkAuto() {
+    if (mkSub !== "forex" && mkSub !== "stocks") return;
+    var blank = mkFull().some(function (x) { return x.p == null || (mkSub === "stocks" && x.c == null); });
+    if (mkSub === "stocks") { if (MKS.key && blank) mkRefresh(); return; }
+    if (blank || !MKL.t || Date.now() - MKL.t > 300000) mkRefresh();
+  }
   function mkRefresh() {
-    if (mkBusy) return; mkBusy = true;
+    if (mkBusy) { mkAgain = true; return; } mkBusy = true;
     var b = $("#mkRefresh"); b.classList.add("spin"); b.disabled = true;
     function fin(msg, ok) {
-      mkBusy = false; b.classList.remove("spin"); b.disabled = false;
+      mkBusy = false; b.classList.remove("spin"); b.disabled = false; if (mkAgain) { mkAgain = false; setTimeout(mkRefresh, 50); }
       if (ok) { var ul = $("#mkList"); renderMarkets(); ul.classList.add("flash"); setTimeout(function () { ul.classList.remove("flash"); }, 1300); }
       mkNote(msg);
     }
@@ -5462,8 +5469,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         var rt = mkRoute(sym, false); if (rt && rt.k === "b") return;
         var a = sym.slice(0, 3), c = sym.slice(3);
         var src = /^[A-Z]{6}$/.test(sym) ? (E && E.R[a] && E.R[c] ? E : A && A.R[a] && A.R[c] ? A : null) : null;
-        if (!src) { if (MKX.extra.indexOf(sym) >= 0) miss.push(sym); return; }
-        var px = src.R[c] / src.R[a], ch = null;
+        if (!src) { if (MKX.extra.indexOf(sym) >= 0) { miss.push(sym); MKM[sym] = 1; } return; }
+        var px = src.R[c] / src.R[a], ch = null; delete MKM[sym];
         if (src === E && E.P && E.P[a] && E.P[c]) ch = (px / (E.P[c] / E.P[a]) - 1) * 100;
         if (ch == null && C && C.P) {
           var ka = a.toLowerCase(), kc = c.toLowerCase();
@@ -5476,7 +5483,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         cnt++;
       });
       var tail = miss.length ? " Couldn't price " + miss.join(", ") + " (check the symbol)." : "";
-      if (!cnt) { fin("No pairs here could be priced." + tail, false); return; }
+      if (!cnt) { renderMarkets(); fin("No pairs here could be priced." + tail, false); return; }
       MKL = { t: Date.now(), d: (E || A).d, q: Object.assign({}, keep, q) };
       try { localStorage.setItem("wallet-mk-live", JSON.stringify(MKL)); localStorage.setItem("wallet-mk-base", JSON.stringify(MKB)); } catch (e) {}
       fin(cnt + (cnt === 1 ? " pair" : " pairs") + " refreshed." + tail, true);
