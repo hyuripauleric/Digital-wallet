@@ -7325,6 +7325,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   (function () {
     var vv = window.visualViewport;
     var root = document.documentElement;
+    /* usual keyboard height on this phone (remembered), so the sheet can get ready BEFORE the keyboard slides up, in one smooth move instead of two */
+    var KBEST = 300, preOn = false; try { var kk = +localStorage.getItem("wallet-kbh"); if (kk > 150 && kk < 600) KBEST = kk; } catch (x) {}
     function set() {
       var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
       /* kbFull = how much of the screen the keyboard covers; it stays the same when iOS pans the page up to show the field you tapped. kb = the part of it below the panned view, used for positioning. Opening needs a real keyboard (> 80px); closing only when it is almost gone (< 20px), so a pan or a half-finished animation never counts as "closed" */
@@ -7338,26 +7340,51 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       root.style.setProperty("--vvh", h + "px");
       if (kbFull < 20) root.style.setProperty("--vvh0", h + "px"); /* visible height without the keyboard: sheets size themselves from this, so they never shrink */
       root.style.setProperty("--kb", (open ? kb : 0) + "px");
-      root.style.setProperty("--kbf", (open ? kbFull : 0) + "px"); /* the whole keyboard height: bottom room inside the sheet */
+      if (open) preOn = false;
+      root.style.setProperty("--kbf", (open ? kbFull : preOn ? KBEST : 0) + "px"); /* the whole keyboard height: bottom room inside the sheet (the usual height while the keyboard is still sliding up) */
       root.style.setProperty("--pan", (open ? Math.max(0, top) : 0) + "px"); /* how far iOS slid the page up to show the field */
       root.classList.toggle("kbopen", open);
       if (!open && was) Array.prototype.forEach.call(document.querySelectorAll(".kbfix"), function (d) { d.style.height = ""; d.classList.remove("kbfix"); });
     }
     set(); if (vv) { vv.addEventListener("resize", set); vv.addEventListener("scroll", set); } window.addEventListener("resize", set);
-    /* keep the field you tapped visible above the keyboard */
+    /* keep the field you tapped visible above the keyboard.
+       Before the keyboard appears, the sheet is frozen and scrolled so the field is already above where the keyboard will be: iOS then has nothing to slide, and the screen no longer jumps up. */
+    function fieldKbd(t) { return t.tagName !== "SELECT" && !t.readOnly && t.getAttribute("inputmode") !== "none" && !/^(checkbox|radio|button|submit|date|time|month|week|range|color|file)$/.test(t.type || ""); }
     document.addEventListener("focusin", function (e) {
       var t = e.target; if (!t || !t.closest || !t.closest("dialog") || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
       var d = t.closest("dialog"), sheet = /^(acctDlg|txDlg|recDlg|catDlg|pickDlg|rcDlg|expDlg)$/.test(d.id) && window.matchMedia("(max-width: 699px)").matches;
+      var wasOpen = root.classList.contains("kbopen");
+      if (sheet && !wasOpen && fieldKbd(t)) {
+        try {
+          preOn = true;
+          if (!d.classList.contains("kbfix")) { d.style.height = d.offsetHeight + "px"; d.classList.add("kbfix"); d._pre = 1; }
+          root.style.setProperty("--kbf", KBEST + "px");
+          var r0 = t.getBoundingClientRect(), n0 = r0.bottom + 20 - (window.innerHeight - KBEST);
+          if (n0 > 0) d.scrollTop += n0;
+        } catch (x) {}
+      }
       setTimeout(function () {
         try {
           if (!sheet) { t.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-          /* sheets keep their height, so scroll inside the sheet until the field sits just above the keyboard */
-          var v = window.visualViewport, kbTop = v ? v.offsetTop + v.height : window.innerHeight, hd = d.querySelector(".dlghead"), r = t.getBoundingClientRect();
+          var v = window.visualViewport, kf = window.innerHeight - (v ? v.height : window.innerHeight);
+          if (kf > 150 && kf < 600 && Math.abs(kf - KBEST) > 2) { KBEST = kf; try { localStorage.setItem("wallet-kbh", String(Math.round(kf))); } catch (x) {} }
+          /* a small correction only: the big move already happened */
+          var kbTop = v ? v.offsetTop + v.height : window.innerHeight, hd = d.querySelector(".dlghead"), r = t.getBoundingClientRect();
           var need = r.bottom + 20 - kbTop, over = hd ? hd.getBoundingClientRect().bottom + 8 - r.top : 0;
-          if (need > 0) d.scrollBy({ top: need, behavior: "smooth" });
-          else if (over > 0) d.scrollBy({ top: -over, behavior: "smooth" });
+          if (need > 3) d.scrollBy({ top: need, behavior: "smooth" });
+          else if (over > 3) d.scrollBy({ top: -over, behavior: "smooth" });
         } catch (x) {}
-      }, 320);
+      }, wasOpen ? 0 : 340);
+    });
+    /* tapped away without a keyboard coming up (hardware keyboard, picker): undo the early preparation */
+    document.addEventListener("focusout", function () {
+      setTimeout(function () {
+        var a = document.activeElement;
+        if (a && a.closest && a.closest("dialog") && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+        if (root.classList.contains("kbopen") || !preOn) return;
+        preOn = false; root.style.setProperty("--kbf", "0px");
+        Array.prototype.forEach.call(document.querySelectorAll(".kbfix"), function (d) { if (d._pre) { d._pre = 0; d.style.height = ""; d.classList.remove("kbfix"); } });
+      }, 450);
     });
   })();
 
