@@ -1212,7 +1212,9 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
   #acctDlg::backdrop, #txDlg::backdrop, #recDlg::backdrop, #catDlg::backdrop, #pickDlg::backdrop, #rcDlg::backdrop, #expDlg::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 10, 9, 0.62); }
   #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { box-shadow: inset 0 1px 0 var(--edge), 0 -10px 30px -14px rgba(0, 0, 0, 0.55); }
   /* keyboard up: the sheet stays put at its old height; the keyboard covers the bottom, so the sheet's scroll area gets that much extra room */
-  #acctDlg.kbfix, #txDlg.kbfix, #recDlg.kbfix, #catDlg.kbfix, #pickDlg.kbfix, #rcDlg.kbfix, #expDlg.kbfix { padding-bottom: calc(24px + var(--kb, 0px)); scroll-padding-bottom: calc(24px + var(--kb, 0px)); }
+  #acctDlg.kbfix, #txDlg.kbfix, #recDlg.kbfix, #catDlg.kbfix, #pickDlg.kbfix, #rcDlg.kbfix, #expDlg.kbfix { padding-bottom: calc(24px + var(--kbf, var(--kb, 0px))); scroll-padding-bottom: calc(24px + var(--kbf, var(--kb, 0px))); }
+  /* iOS slides the page up when a low field (Payee, Labels, Note) is tapped: shift the sheet down by the same amount so it stays put on screen */
+  #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { translate: 0 var(--pan, 0px); }
   dialog .dlghead { padding-top: 22px; }
   dialog .dlghead::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--muted); opacity: 0.5; }
 }
@@ -7325,7 +7327,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var root = document.documentElement;
     function set() {
       var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
-      var kb = Math.max(0, window.innerHeight - h - top), open = kb > 80, was = root.classList.contains("kbopen");
+      /* kbFull = how much of the screen the keyboard covers; it stays the same when iOS pans the page up to show the field you tapped. kb = the part of it below the panned view, used for positioning. Opening needs a real keyboard (> 80px); closing only when it is almost gone (< 20px), so a pan or a half-finished animation never counts as "closed" */
+      var kbFull = Math.max(0, window.innerHeight - h), kb = Math.max(0, kbFull - top), was = root.classList.contains("kbopen"), open = was ? kbFull > 20 : kbFull > 80;
       /* the sheet keeps the exact height it had before the keyboard came up: freeze it first, then let the keyboard cover its lower part */
       if (open && !was) {
         Array.prototype.forEach.call(document.querySelectorAll("#acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg"), function (d) {
@@ -7333,8 +7336,10 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         });
       }
       root.style.setProperty("--vvh", h + "px");
-      if (!open) root.style.setProperty("--vvh0", h + "px"); /* visible height without the keyboard: sheets size themselves from this, so they never shrink */
+      if (kbFull < 20) root.style.setProperty("--vvh0", h + "px"); /* visible height without the keyboard: sheets size themselves from this, so they never shrink */
       root.style.setProperty("--kb", (open ? kb : 0) + "px");
+      root.style.setProperty("--kbf", (open ? kbFull : 0) + "px"); /* the whole keyboard height: bottom room inside the sheet */
+      root.style.setProperty("--pan", (open ? Math.max(0, top) : 0) + "px"); /* how far iOS slid the page up to show the field */
       root.classList.toggle("kbopen", open);
       if (!open && was) Array.prototype.forEach.call(document.querySelectorAll(".kbfix"), function (d) { d.style.height = ""; d.classList.remove("kbfix"); });
     }
@@ -7342,7 +7347,17 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     /* keep the field you tapped visible above the keyboard */
     document.addEventListener("focusin", function (e) {
       var t = e.target; if (!t || !t.closest || !t.closest("dialog") || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      setTimeout(function () { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) {} }, 320);
+      var d = t.closest("dialog"), sheet = /^(acctDlg|txDlg|recDlg|catDlg|pickDlg|rcDlg|expDlg)$/.test(d.id) && window.matchMedia("(max-width: 699px)").matches;
+      setTimeout(function () {
+        try {
+          if (!sheet) { t.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+          /* sheets keep their height, so scroll inside the sheet until the field sits just above the keyboard */
+          var v = window.visualViewport, kbTop = v ? v.offsetTop + v.height : window.innerHeight, hd = d.querySelector(".dlghead"), r = t.getBoundingClientRect();
+          var need = r.bottom + 20 - kbTop, over = hd ? hd.getBoundingClientRect().bottom + 8 - r.top : 0;
+          if (need > 0) d.scrollBy({ top: need, behavior: "smooth" });
+          else if (over > 0) d.scrollBy({ top: -over, behavior: "smooth" });
+        } catch (x) {}
+      }, 320);
     });
   })();
 
