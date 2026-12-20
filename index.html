@@ -1252,7 +1252,7 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 }
 @media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
   .navrow .tabs {
-    --tabdur: 1s; --tabease: cubic-bezier(.45, .05, .15, 1);
+    --tabdur: .45s; --tabease: cubic-bezier(.32, .72, 0, 1);
     transition: width var(--tabdur) var(--tabease), padding var(--tabdur) var(--tabease), gap var(--tabdur) var(--tabease), border-radius var(--tabdur) var(--tabease), background-color var(--tabdur) ease, border-color var(--tabdur) ease, box-shadow var(--tabdur) ease;
   }
   .navrow .tabs button {
@@ -1286,6 +1286,22 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 @keyframes bdout { from { opacity: 1; } to { opacity: 0; } }
 @keyframes tabin { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes tabout { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
+/* ===== Tab switch: old tab fades out (.15s), new tab rises in (.4s) with a short stagger, no blur ===== */
+@keyframes vin3 { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pin3 { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes vout3 { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .view.vin { animation: vin3 .3s ease-out both; }
+  .view.vin .dp:not([hidden]) { animation: pin3 .42s cubic-bezier(.16, 1, .3, 1) both; }
+  .view.vin .dp:nth-child(2) { animation-delay: .03s; } .view.vin .dp:nth-child(3) { animation-delay: .06s; } .view.vin .dp:nth-child(4) { animation-delay: .09s; }
+  .view.vin .dp:nth-child(5) { animation-delay: .12s; } .view.vin .dp:nth-child(n+6) { animation-delay: .15s; }
+  #recView.vin > *, #ratesView.vin > * { animation: pin3 .42s cubic-bezier(.16, 1, .3, 1) both; }
+  #recView.vin > *:nth-child(2), #ratesView.vin > *:nth-child(2) { animation-delay: .03s; }
+  #recView.vin > *:nth-child(3), #ratesView.vin > *:nth-child(3) { animation-delay: .06s; }
+  #recView.vin > *:nth-child(4), #ratesView.vin > *:nth-child(4) { animation-delay: .09s; }
+  #recView.vin > *:nth-child(n+5), #ratesView.vin > *:nth-child(n+5) { animation-delay: .12s; }
+  .view.vout { animation: vout3 .15s ease-in both; pointer-events: none; }
+}
 @keyframes histin { from { opacity: 0; transform: translateX(-28px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 700px) {
@@ -6229,7 +6245,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     if (k === "tx") addTx();
     else if (k === "budget") { bOpen = true; fillBudget(); focusWidget("cbudget"); $("#bAmt").focus(); }
     else if (k === "goals") openGoalForm(null);
-    else if (k === "report") { showView("rep"); $("#rangeHost").scrollIntoView({ block: "start" }); }
+    else if (k === "report") { showView("rep", function () { $("#rangeHost").scrollIntoView({ block: "start" }); }); }
     else if (k === "wallets") openAcctDlg(sc.getAttribute("data-wid") || null);
   });
   $("#gAddBtn").addEventListener("click", function () { if (gFormOpen) closeGoalForm(); else openGoalForm(null); });
@@ -6625,7 +6641,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   /* tapping the "Wallet" title toggles Customize layout (from another tab it jumps to the dashboard first) */
   $("#wTitle").addEventListener("click", function () {
     if (state.view === "rates") { $("#rCust").click(); return; }
-    if (state.view !== "dash" && state.view !== "rep") { showView("dash"); if (!dEdit) $("#dCust").click(); return; }
+    if (state.view !== "dash" && state.view !== "rep") { showView("dash", function () { if (!dEdit) $("#dCust").click(); }); return; }
     $("#dCust").click();
   });
   var VIEWS = { dash: "#dashView", rep: "#dashView", rec: "#recView", rates: "#ratesView" };
@@ -6667,25 +6683,43 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     runRecurring();
     runEarn();
   }
-  function showView(v) {
+  function showView(v, after) {
     if (v === "cal") v = "dash";
+    var prev = state.view, pe = prev && VIEWS[prev] ? $(VIEWS[prev]) : null, reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (x) {}
+    Object.keys(TABS).forEach(function (k) { $(TABS[k]).setAttribute("aria-pressed", String(k === v)); });
+    /* the old tab fades out first, then the new one is built and eases in; taps during the fade-out just change the target */
+    if (showView.busy) { showView.pend = v; if (after) showView.afters.push(after); return; }
+    if (pe && prev !== v && !reduced && !pe.hidden) {
+      showView.busy = true; showView.pend = null; showView.afters = after ? [after] : []; pe.classList.add("vout");
+      setTimeout(function () {
+        pe.classList.remove("vout"); showView.busy = false;
+        var target = showView.pend || v, fns = showView.afters; showView.pend = null; showView.afters = [];
+        doShow(target, target !== prev); fns.forEach(function (f) { f(); });
+      }, 150);
+      return;
+    }
+    doShow(v, prev !== v); if (after) after();
+  }
+  function doShow(v, animate) {
     state.view = v; document.documentElement.classList.toggle("v-rates", v === "rates");
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = VIEWS[k] !== VIEWS[v]; });
     $("#rangeHost").hidden = v !== "rep";
     Object.keys(TABS).forEach(function (k) { $(TABS[k]).setAttribute("aria-pressed", String(k === v)); });
-    var vw = $(VIEWS[v]), nowT = Date.now();
-    /* smooth fade-in of the tab's content, played at most once every 30 seconds per tab */
-    showView.last = showView.last || {};
-    if (nowT - (showView.last[v] || 0) >= 30000) { showView.last[v] = nowT; vw.classList.remove("vin"); void vw.offsetWidth; vw.classList.add("vin"); setTimeout(function () { vw.classList.remove("vin"); }, 2500); }
+    var vw = $(VIEWS[v]);
+    vw.classList.remove("vin");
+    /* build the tab first, then start the fade-in on a clean frame so the animation never stutters */
     render();
+    if (animate !== false) { void vw.offsetWidth; vw.classList.add("vin"); clearTimeout(doShow.tm); doShow.tm = setTimeout(function () { vw.classList.remove("vin"); }, 900); }
   }
   /* Calendar and Report live on the dashboard now: bring a widget back if it was hidden, then scroll to it */
   function focusWidget(pid) {
     var L = dlGet();
     if (L.hidden.indexOf(pid) >= 0) { L.hidden = L.hidden.filter(function (x) { return x !== pid; }); saveLayout(L); }
-    showView(wgrp(pid));
-    var el = dGrid.querySelector('[data-pid="' + pid + '"]');
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
+    showView(wgrp(pid), function () {
+      var el = dGrid.querySelector('[data-pid="' + pid + '"]');
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" });
+    });
   }
   Object.keys(TABS).forEach(function (k) { $(TABS[k]).addEventListener("click", function () { showView(k); }); });
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) showView(b.getAttribute("data-tab")); });
