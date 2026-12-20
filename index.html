@@ -1214,7 +1214,7 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
   /* keyboard up: the sheet stays put at its old height; the keyboard covers the bottom, so the sheet's scroll area gets that much extra room */
   #acctDlg.kbfix, #txDlg.kbfix, #recDlg.kbfix, #catDlg.kbfix, #pickDlg.kbfix, #rcDlg.kbfix, #expDlg.kbfix { padding-bottom: calc(24px + var(--kbf, var(--kb, 0px))); scroll-padding-bottom: calc(24px + var(--kbf, var(--kb, 0px))); }
   /* iOS slides the page up when a low field (Payee, Labels, Note) is tapped: shift the sheet down by the same amount so it stays put on screen */
-  #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { translate: 0 var(--pan, 0px); }
+  #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { translate: 0 var(--pan, 0px); transition: translate 0.16s cubic-bezier(0.22, 0.61, 0.36, 1); }
   dialog .dlghead { padding-top: 22px; }
   dialog .dlghead::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--muted); opacity: 0.5; }
 }
@@ -7327,6 +7327,19 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var root = document.documentElement;
     /* usual keyboard height on this phone (remembered), so the sheet can get ready BEFORE the keyboard slides up, in one smooth move instead of two */
     var KBEST = 340, preOn = false; try { var kk = +localStorage.getItem("wallet-kbh"); if (kk > 150 && kk < 600) KBEST = kk; } catch (x) {}
+    /* eased scrolling inside a sheet (ease-out, about the length of the keyboard animation); a touch stops it so it never fights your finger */
+    var glideEl = null;
+    function glide(d, to, ms, done) {
+      cancelAnimationFrame(d._g); glideEl = d;
+      var from = d.scrollTop, t0 = performance.now(); ms = ms || 300;
+      if (Math.abs(to - from) < 1 || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { d.scrollTop = to; if (done) done(); return; }
+      (function f(now) {
+        var k = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 - Math.pow(1 - k, 3);
+        d.scrollTop = from + (to - from) * e;
+        if (k < 1) d._g = requestAnimationFrame(f); else if (done) done();
+      })(t0);
+    }
+    document.addEventListener("touchstart", function () { if (glideEl) cancelAnimationFrame(glideEl._g); }, { passive: true });
     function set() {
       var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
       /* kbFull = how much of the screen the keyboard covers; it stays the same when iOS pans the page up to show the field you tapped. kb = the part of it below the panned view, used for positioning. Opening needs a real keyboard (> 80px); closing only when it is almost gone (< 20px), so a pan or a half-finished animation never counts as "closed" */
@@ -7341,10 +7354,23 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       if (kbFull < 20) root.style.setProperty("--vvh0", h + "px"); /* visible height without the keyboard: sheets size themselves from this, so they never shrink */
       root.style.setProperty("--kb", (open ? kb : 0) + "px");
       if (open) preOn = false;
-      root.style.setProperty("--kbf", (open ? kbFull : preOn ? KBEST : 0) + "px"); /* the whole keyboard height: bottom room inside the sheet (the usual height while the keyboard is still sliding up) */
+      if (!(!open && was)) root.style.setProperty("--kbf", (open ? kbFull : preOn ? KBEST : 0) + "px"); /* the whole keyboard height: bottom room inside the sheet (the usual height while the keyboard is still sliding up); on close it is kept until the sheet has glided back */
       root.style.setProperty("--pan", (open ? Math.max(0, top) : 0) + "px"); /* how far iOS slid the page up to show the field */
       root.classList.toggle("kbopen", open);
-      if (!open && was) Array.prototype.forEach.call(document.querySelectorAll(".kbfix"), function (d) { d.style.height = ""; d.classList.remove("kbfix"); });
+      if (!open && was) Array.prototype.forEach.call(document.querySelectorAll(".kbfix"), function (d) {
+        function done() {
+          if (root.classList.contains("kbopen") || preOn) return;
+          d.style.height = ""; d.classList.remove("kbfix"); root.style.setProperty("--kbf", "0px");
+        }
+        try {
+          /* removing the bottom room would snap the content down: glide to where it will end up, then release */
+          var pb1 = parseFloat(getComputedStyle(d).paddingBottom) || 0;
+          d.classList.remove("kbfix"); var pb0 = parseFloat(getComputedStyle(d).paddingBottom) || 0; d.classList.add("kbfix");
+          var maxAfter = Math.max(0, d.scrollHeight - d.clientHeight - (pb1 - pb0));
+          if (d.scrollTop > maxAfter + 1) { glide(d, maxAfter, 260, done); return; }
+        } catch (x) {}
+        done();
+      });
     }
     set(); if (vv) { vv.addEventListener("resize", set); vv.addEventListener("scroll", set); } window.addEventListener("resize", set);
     /* keep the field you tapped visible above the keyboard.
@@ -7361,7 +7387,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
           root.style.setProperty("--kbf", KBEST + "px");
           /* put the field in the middle of the space that will be left above the keyboard: iOS slides the page only to centre a field, so a field that is already centred is not moved */
           var r0 = t.getBoundingClientRect(), n0 = (r0.top + r0.height / 2) - (window.innerHeight - KBEST) / 2;
-          if (n0 > 0) d.scrollTop += n0;
+          if (n0 > 0) glide(d, d.scrollTop + n0, 300);
         } catch (x) {}
       }
       setTimeout(function () {
@@ -7372,8 +7398,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
           /* a small correction only: the big move already happened */
           var kbTop = v ? v.offsetTop + v.height : window.innerHeight, hd = d.querySelector(".dlghead"), r = t.getBoundingClientRect();
           var need = r.bottom + 20 - kbTop, over = hd ? hd.getBoundingClientRect().bottom + 8 - r.top : 0;
-          if (need > 12) d.scrollBy({ top: need, behavior: "smooth" });
-          else if (over > 12) d.scrollBy({ top: -over, behavior: "smooth" });
+          if (need > 12) glide(d, d.scrollTop + need, 260);
+          else if (over > 12) glide(d, d.scrollTop - over, 260);
         } catch (x) {}
       }, wasOpen ? 0 : 340);
     });
