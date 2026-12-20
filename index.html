@@ -1204,7 +1204,7 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
     max-height: calc(var(--vvh0, var(--vvh, 100dvh)) - env(safe-area-inset-top, 0px) - 12px);
     border-radius: 22px 22px 0 0; border-bottom: 0;
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--sbar, 0px));
-    scroll-padding-bottom: 24px; overscroll-behavior: contain; will-change: transform;
+    scroll-padding-bottom: 24px; overscroll-behavior: none; will-change: transform;
   }
   #acctDlg[open], #txDlg[open], #recDlg[open], #catDlg[open], #pickDlg[open], #rcDlg[open], #expDlg[open] { animation: sheetin 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
   dialog[open]::backdrop { animation: bdin 0.2s ease-out; }
@@ -7350,7 +7350,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
   (function () {
     var mq = window.matchMedia("(max-width: 699px)");
     Array.prototype.slice.call(document.querySelectorAll("dialog")).forEach(function (d) {
-      var sx = 0, sy = 0, st = 0, dy = 0, mode = 0, fromHead = false; /* mode: 0 idle, 1 undecided, 2 dragging, 3 ignored */
+      var sx = 0, sy = 0, st = 0, dy = 0, mode = 0, fromHead = false; /* mode: 0 idle, 1 undecided, 2 dragging, 3 ignored, 4 scrolling until the top */
       function reset(animate) {
         d.style.transition = animate ? "transform 0.2s ease-out" : "";
         d.style.transform = "";
@@ -7365,7 +7365,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
       d.addEventListener("touchstart", function (e) {
         mode = 0; if (!mq.matches || !d.open || e.touches.length !== 1) return;
         var t = e.target; fromHead = !!(t.closest && t.closest(".dlghead, .tc-head") && !t.closest("button, input, select"));
-        if (!fromHead && (d.scrollTop > 0 || (t.closest && t.closest("input, textarea, select")))) return;
+        if (!fromHead && t.closest && t.closest("input, textarea, select")) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dy = 0; mode = 1;
       }, { passive: true });
       d.addEventListener("touchmove", function (e) {
@@ -7373,8 +7373,14 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         var x = e.touches[0].clientX, y = e.touches[0].clientY, mx = x - sx, my = y - sy;
         if (mode === 1) {
           if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
-          if (my > 0 && Math.abs(my) > Math.abs(mx) && (fromHead || d.scrollTop <= 0)) { mode = 2; d.style.transition = "none"; }
-          else { mode = 3; return; }
+          if (my > 0 && Math.abs(my) > Math.abs(mx)) {
+            if (fromHead || d.scrollTop <= 0) { mode = 2; d.style.transition = "none"; }
+            else { mode = 4; return; } /* popup is scrolled down: let it scroll, take over once it reaches the top */
+          } else { mode = 3; return; }
+        }
+        if (mode === 4) {
+          if (d.scrollTop > 0) return;
+          mode = 2; sy = y; st = Date.now(); dy = 0; d.style.transition = "none"; if (e.cancelable) e.preventDefault(); return;
         }
         dy = Math.max(0, my);
         if (e.cancelable) e.preventDefault();
