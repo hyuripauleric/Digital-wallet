@@ -7326,7 +7326,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var vv = window.visualViewport;
     var root = document.documentElement;
     /* usual keyboard height on this phone (remembered), so the sheet can get ready BEFORE the keyboard slides up, in one smooth move instead of two */
-    var KBEST = 300, preOn = false; try { var kk = +localStorage.getItem("wallet-kbh"); if (kk > 150 && kk < 600) KBEST = kk; } catch (x) {}
+    var KBEST = 340, preOn = false; try { var kk = +localStorage.getItem("wallet-kbh"); if (kk > 150 && kk < 600) KBEST = kk; } catch (x) {}
     function set() {
       var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
       /* kbFull = how much of the screen the keyboard covers; it stays the same when iOS pans the page up to show the field you tapped. kb = the part of it below the panned view, used for positioning. Opening needs a real keyboard (> 80px); closing only when it is almost gone (< 20px), so a pan or a half-finished animation never counts as "closed" */
@@ -7359,7 +7359,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
           preOn = true;
           if (!d.classList.contains("kbfix")) { d.style.height = d.offsetHeight + "px"; d.classList.add("kbfix"); d._pre = 1; }
           root.style.setProperty("--kbf", KBEST + "px");
-          var r0 = t.getBoundingClientRect(), n0 = r0.bottom + 20 - (window.innerHeight - KBEST);
+          /* put the field in the middle of the space that will be left above the keyboard: iOS slides the page only to centre a field, so a field that is already centred is not moved */
+          var r0 = t.getBoundingClientRect(), n0 = (r0.top + r0.height / 2) - (window.innerHeight - KBEST) / 2;
           if (n0 > 0) d.scrollTop += n0;
         } catch (x) {}
       }
@@ -7371,8 +7372,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
           /* a small correction only: the big move already happened */
           var kbTop = v ? v.offsetTop + v.height : window.innerHeight, hd = d.querySelector(".dlghead"), r = t.getBoundingClientRect();
           var need = r.bottom + 20 - kbTop, over = hd ? hd.getBoundingClientRect().bottom + 8 - r.top : 0;
-          if (need > 3) d.scrollBy({ top: need, behavior: "smooth" });
-          else if (over > 3) d.scrollBy({ top: -over, behavior: "smooth" });
+          if (need > 12) d.scrollBy({ top: need, behavior: "smooth" });
+          else if (over > 12) d.scrollBy({ top: -over, behavior: "smooth" });
         } catch (x) {}
       }, wasOpen ? 0 : 340);
     });
