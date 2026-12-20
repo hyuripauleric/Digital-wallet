@@ -1197,11 +1197,11 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 
 /* ===== Phone bottom sheets: sit on top of the keyboard, clear the browser toolbar, swipe down to close ===== */
 :root { --kb: 0px; --sbar: 0px; }
-@media (max-width: 699px) and (display-mode: browser) { :root { --sbar: 76px; } :root.kbopen { --sbar: 0px; } }
+@media (max-width: 699px) and (display-mode: browser) { :root { --sbar: 76px; } }
 @media (max-width: 699px) {
   #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg {
-    inset: auto 0 var(--kb, 0px) 0; margin: 0 auto; width: 100%; max-width: 560px; height: auto;
-    max-height: calc(var(--vvh, 100dvh) - env(safe-area-inset-top, 0px) - 12px);
+    inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 560px; height: auto;
+    max-height: calc(var(--vvh0, var(--vvh, 100dvh)) - env(safe-area-inset-top, 0px) - 12px);
     border-radius: 22px 22px 0 0; border-bottom: 0;
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--sbar, 0px));
     scroll-padding-bottom: 24px; overscroll-behavior: contain; will-change: transform;
@@ -1211,6 +1211,8 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
   /* a blurred backdrop and a large soft shadow have to be redrawn on every frame of the slide-in, which made phones stutter: use a plain dim scrim and a light shadow instead */
   #acctDlg::backdrop, #txDlg::backdrop, #recDlg::backdrop, #catDlg::backdrop, #pickDlg::backdrop, #rcDlg::backdrop, #expDlg::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 10, 9, 0.62); }
   #acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg { box-shadow: inset 0 1px 0 var(--edge), 0 -10px 30px -14px rgba(0, 0, 0, 0.55); }
+  /* keyboard up: the sheet stays put at its old height; the keyboard covers the bottom, so the sheet's scroll area gets that much extra room */
+  #acctDlg.kbfix, #txDlg.kbfix, #recDlg.kbfix, #catDlg.kbfix, #pickDlg.kbfix, #rcDlg.kbfix, #expDlg.kbfix { padding-bottom: calc(24px + var(--kb, 0px)); scroll-padding-bottom: calc(24px + var(--kb, 0px)); }
   dialog .dlghead { padding-top: 22px; }
   dialog .dlghead::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--muted); opacity: 0.5; }
 }
@@ -7302,10 +7304,18 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     var root = document.documentElement;
     function set() {
       var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
-      var kb = Math.max(0, window.innerHeight - h - top), open = kb > 80;
+      var kb = Math.max(0, window.innerHeight - h - top), open = kb > 80, was = root.classList.contains("kbopen");
+      /* the sheet keeps the exact height it had before the keyboard came up: freeze it first, then let the keyboard cover its lower part */
+      if (open && !was) {
+        Array.prototype.forEach.call(document.querySelectorAll("#acctDlg, #txDlg, #recDlg, #catDlg, #pickDlg, #rcDlg, #expDlg"), function (d) {
+          if (d.open && window.matchMedia("(max-width: 699px)").matches) { d.style.height = d.offsetHeight + "px"; d.classList.add("kbfix"); }
+        });
+      }
       root.style.setProperty("--vvh", h + "px");
+      if (!open) root.style.setProperty("--vvh0", h + "px"); /* visible height without the keyboard: sheets size themselves from this, so they never shrink */
       root.style.setProperty("--kb", (open ? kb : 0) + "px");
       root.classList.toggle("kbopen", open);
+      if (!open && was) Array.prototype.forEach.call(document.querySelectorAll(".kbfix"), function (d) { d.style.height = ""; d.classList.remove("kbfix"); });
     }
     set(); if (vv) { vv.addEventListener("resize", set); vv.addEventListener("scroll", set); } window.addEventListener("resize", set);
     /* keep the field you tapped visible above the keyboard */
