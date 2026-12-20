@@ -1252,7 +1252,7 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 }
 @media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
   .navrow .tabs {
-    --tabdur: .45s; --tabease: cubic-bezier(.32, .72, 0, 1);
+    --tabdur: 1s; --tabease: cubic-bezier(.45, .05, .15, 1);
     transition: width var(--tabdur) var(--tabease), padding var(--tabdur) var(--tabease), gap var(--tabdur) var(--tabease), border-radius var(--tabdur) var(--tabease), background-color var(--tabdur) ease, border-color var(--tabdur) ease, box-shadow var(--tabdur) ease;
   }
   .navrow .tabs button {
@@ -1287,21 +1287,9 @@ header.top .pills { flex: 1 1 100%; margin-top: 0; }
 @keyframes tabin { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes tabout { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
 /* ===== Tab switch: old tab fades out (.15s), new tab rises in (.4s) with a short stagger, no blur ===== */
-@keyframes vin3 { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pin3 { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* Tab switch: the old tab eases out softly, then the original slow, silky fade-in plays (vin2 / pin2 above) */
 @keyframes vout3 { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px); } }
-@media (prefers-reduced-motion: no-preference) {
-  .view.vin { animation: vin3 .3s ease-out both; }
-  .view.vin .dp:not([hidden]) { animation: pin3 .42s cubic-bezier(.16, 1, .3, 1) both; }
-  .view.vin .dp:nth-child(2) { animation-delay: .03s; } .view.vin .dp:nth-child(3) { animation-delay: .06s; } .view.vin .dp:nth-child(4) { animation-delay: .09s; }
-  .view.vin .dp:nth-child(5) { animation-delay: .12s; } .view.vin .dp:nth-child(n+6) { animation-delay: .15s; }
-  #recView.vin > *, #ratesView.vin > * { animation: pin3 .42s cubic-bezier(.16, 1, .3, 1) both; }
-  #recView.vin > *:nth-child(2), #ratesView.vin > *:nth-child(2) { animation-delay: .03s; }
-  #recView.vin > *:nth-child(3), #ratesView.vin > *:nth-child(3) { animation-delay: .06s; }
-  #recView.vin > *:nth-child(4), #ratesView.vin > *:nth-child(4) { animation-delay: .09s; }
-  #recView.vin > *:nth-child(n+5), #ratesView.vin > *:nth-child(n+5) { animation-delay: .12s; }
-  .view.vout { animation: vout3 .15s ease-in both; pointer-events: none; }
-}
+@media (prefers-reduced-motion: no-preference) { .view.vout { animation: vout3 .28s cubic-bezier(.22, .61, .36, 1) both; pointer-events: none; } }
 @keyframes histin { from { opacity: 0; transform: translateX(-28px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   @media (min-width: 700px) {
@@ -6696,7 +6684,7 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
         pe.classList.remove("vout"); showView.busy = false;
         var target = showView.pend || v, fns = showView.afters; showView.pend = null; showView.afters = [];
         doShow(target, target !== prev); fns.forEach(function (f) { f(); });
-      }, 150);
+      }, 280);
       return;
     }
     doShow(v, prev !== v); if (after) after();
@@ -6710,7 +6698,8 @@ header.top .themesw:not([aria-checked="true"]) { box-shadow: inset 0 1px 0 var(-
     vw.classList.remove("vin");
     /* build the tab first, then start the fade-in on a clean frame so the animation never stutters */
     render();
-    if (animate !== false) { void vw.offsetWidth; vw.classList.add("vin"); clearTimeout(doShow.tm); doShow.tm = setTimeout(function () { vw.classList.remove("vin"); }, 900); }
+    doShow.last = doShow.last || {};
+    if (animate !== false && Date.now() - (doShow.last[v] || 0) >= 30000) { doShow.last[v] = Date.now(); void vw.offsetWidth; vw.classList.add("vin"); clearTimeout(doShow.tm); doShow.tm = setTimeout(function () { vw.classList.remove("vin"); }, 2500); }
   }
   /* Calendar and Report live on the dashboard now: bring a widget back if it was hidden, then scroll to it */
   function focusWidget(pid) {
